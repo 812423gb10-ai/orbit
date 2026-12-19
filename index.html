@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1220"><title>Orbital Slingshot</title>
+<style>
+:root{color-scheme:dark;--bg:#0B1220;--panel:#152237;--sub:#1D3048;--line:#344B65;--text:#F1F6FF;--muted:#BECBDD;--cyan:#65D9FF;--green:#72E3AF;--amber:#F2BE68;--red:#FF7F89}*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{background:#050a12;color:var(--text);font:16px/1.5 system-ui,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #496783;border-radius:10px;background:linear-gradient(180deg,#2c4662,#192c43);box-shadow:0 3px 0 #0a1523;padding:10px 17px;text-align:left;font-weight:650}button:hover:not(:disabled){background:#335571;border-color:var(--cyan)}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:disabled{cursor:not-allowed;opacity:.45;box-shadow:none}button[aria-pressed=true]{border-color:var(--cyan);background:#1c4a61;color:#d3f7ff}button.primary{background:linear-gradient(#9af0c8,#58c895);border-color:var(--green);color:#09251c}button.primary:hover:not(:disabled){background:#b2ffdc;color:#09251c}button.danger{background:linear-gradient(#57303f,#392331);border-color:#9f5865;color:#ffd5dc}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}h1,h2,h3,p{margin:0}h2{font-size:38px;line-height:1.18;letter-spacing:.025em}h3{font-size:20px}small,.muted{color:var(--muted)}small{font-size:14px}.tag,.eyebrow,output{font-variant-numeric:tabular-nums}.eyebrow{color:var(--cyan);letter-spacing:.18em;font-size:13px;font-weight:800}.amber{color:var(--amber)}.green{color:var(--green)}.cyan{color:var(--cyan)}.red{color:var(--red)}.tag{font-size:13px;letter-spacing:.035em;padding:3px 9px;border:1px solid var(--line);border-radius:99px;background:#102034;white-space:nowrap}.tag.green{border-color:#396854}.tag.amber{border-color:#725b3c}
+#stage{position:absolute;left:50%;top:50%;width:1360px;height:765px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:radial-gradient(ellipse at 78% 24%,#213859 0%,#101c30 42%,var(--bg) 78%);isolation:isolate}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9ad7ff09 0 1px,transparent 1px 68px),repeating-linear-gradient(0deg,#9ad7ff08 0 1px,transparent 1px 63.75px);z-index:-1}#deck{width:100%;height:100%;padding:28px 36px;display:flex;flex-direction:column;gap:16px}.top,.footer,.row{display:flex;align-items:center;gap:12px}.top,.footer{justify-content:space-between}.top{border-bottom:1px solid var(--line);padding-bottom:13px;min-height:76px}.top h2{margin-top:5px}.brand{font-size:13px;letter-spacing:.11em;color:var(--muted);white-space:nowrap}.content{min-height:0;flex:1;display:flex;flex-direction:column;gap:14px}.footer{min-height:42px;border-top:1px solid var(--line);padding-top:12px}.footer #message{color:var(--cyan);max-width:82%;min-height:24px}.status{display:flex;gap:9px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.status .tag{font-size:14px;padding:6px 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{border:1px solid var(--line);background:linear-gradient(140deg,var(--sub),var(--panel));border-radius:14px;padding:16px 19px;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.card p{color:var(--muted)}.card button{margin-top:auto}.choice{min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:6px}.choice strong{font-size:21px}.choice[aria-current=true]{border-color:var(--cyan)}.choice small{font-weight:450}.portChoice{min-height:156px;padding:20px 24px}.portChoice strong{font-size:27px}.intro{color:var(--muted);font-size:17px}.big{font-size:42px;line-height:1.12;font-weight:750;font-variant-numeric:tabular-nums}.push{margin-top:auto}.spread{justify-content:space-between}.wide{width:100%}.meter{height:11px;background:#091321;border:1px solid #456078;border-radius:20px;overflow:hidden;width:100%}.meter span{height:100%;background:linear-gradient(90deg,#349e87,var(--green));display:block}.meter span.low{background:var(--red)}input[type=number]{width:90px;padding:6px 8px;border:1px solid #4a6987;border-radius:7px;background:#101b2a}input[type=range]{width:100%;margin:12px 0;appearance:none;background:transparent;height:34px;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:9px;background:#365d7a;border-radius:20px}input[type=range]::-moz-range-track{height:9px;background:#365d7a;border-radius:20px}input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border:3px solid #d8f6ff;border-radius:50%;background:#3b9ab7;box-shadow:0 0 0 3px #10283c}input[type=range]::-moz-range-thumb{width:26px;height:26px;border:3px solid #d8f6ff;border-radius:50%;background:#3b9ab7}.pagebar{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:auto}.pagebar button{padding:6px 15px}.pagebar span{min-width:60px;text-align:center}.pair{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;min-height:0;flex:1}.visual{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#090f1c;min-height:0;min-width:0}.visual canvas{display:block;width:100%;height:100%;touch-action:none}.visual .label{position:absolute;left:14px;top:12px}.confirm{max-width:850px;width:100%;margin:auto;padding:28px;gap:17px}.confirm p{font-size:19px}.confirm .row{margin-top:12px}.tight{gap:6px}
+#home{height:100%;position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:center;padding:62px 70px;background:linear-gradient(100deg,#0b1525ee 20%,#132a4754 75%)}#home canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#home h1{font-size:80px;line-height:.98;letter-spacing:-.055em;margin:19px 0 14px}#home h1 span{display:block;color:var(--cyan)}#home .subtitle{font-size:28px;font-weight:700;margin-bottom:21px}#home p{font-size:18px;color:var(--muted)}#home .homeMenu{padding:21px;align-items:stretch;gap:12px;background:#152237ec;box-shadow:0 12px 48px #0409149c}#home .homeMenu button{min-height:53px}.homecode{position:absolute;bottom:34px;left:70px}
+#flight{height:100%;padding:16px 20px;display:flex;flex-direction:column;gap:10px}#flight .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px}#flight .bar button{padding:4px 11px;text-align:center}#flight .main{display:grid;grid-template-columns:2.3fr 1fr;min-height:0;flex:1;gap:12px}#flight aside{display:flex;flex-direction:column;gap:10px;min-height:0}#flight aside .card{padding:11px 14px;gap:6px}#flight aside .visual{flex:1}#radar{height:100%}#telemetry{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;width:100%}.datum{display:flex;flex-direction:column}.datum span{font-variant-numeric:tabular-nums;font-size:19px;font-weight:750}.flightcue{position:absolute;bottom:27px;left:13px;max-width:calc(100% - 26px);background:#101e31ea;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px;pointer-events:none}.controls{font-size:14px;color:var(--muted);white-space:nowrap;display:flex;justify-content:space-between;align-items:center;min-height:27px}kbd{font:inherit;font-weight:750;color:#e6f6ff;background:#20364e;border:1px solid #3c5c77;border-radius:5px;padding:0 4px}.flightactions button{padding:5px 10px}.launchright{justify-content:center;gap:13px}.launchright h3{font-size:18px}.count{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08132160;pointer-events:none;color:#e6faff;text-shadow:0 0 35px #4fc8ff;font-weight:850;font-size:120px;letter-spacing:.05em}.count small{letter-spacing:.16em;color:var(--cyan);font-size:18px}.guidecard{padding:32px;max-width:980px;justify-content:center}.guidecard p{font-size:21px;line-height:1.7}.guidecard h3{font-size:29px}.guidecard .example{padding:16px;background:#0e1e32;border-radius:9px;border-left:3px solid var(--cyan);width:100%}.steps{display:flex;gap:7px;flex-wrap:wrap}.steps button{padding:5px 10px}.notice{padding:12px 16px;border-radius:9px;border:1px solid var(--line);background:#102033}.price{font-size:19px;font-variant-numeric:tabular-nums;font-weight:750}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.metrics .datum{padding:10px;background:#11243a;border-radius:8px}.mapcrumb{color:var(--cyan);letter-spacing:.08em;font-size:14px}.spin{display:inline-block;color:var(--cyan)}.manualControls{display:flex;flex-direction:column;gap:5px;width:100%;height:100%;padding:12px 15px!important;overflow:hidden}.manualControls h3{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-top:2px}.manualControls .big{font-size:30px;line-height:1.05}.manualControls input[type=range]{margin:2px 0;height:26px}.manualControls small{font-size:12.5px;line-height:1.35}.predInfo{font-size:12.5px;color:var(--muted);line-height:1.4;min-height:2.8em}.manualControls button[data-action="start-manual"]{margin-top:auto!important;text-align:center}
+/* v2.6: 機体耐久（Hull）ゲージの色分け — 通常=緑 / 50%未満=琥珀 / 25%未満・太陽熱ダメージ中=赤 */
+.meter.hull span{background:linear-gradient(90deg,#2f9f77,var(--green))}
+.meter.hull span.warn{background:linear-gradient(90deg,#b98633,var(--amber))}
+.meter.hull span.low{background:linear-gradient(90deg,#b8474f,var(--red))}
+</style></head><body><main id="stage" aria-label="Orbital Slingshot"></main><script>
+'use strict';
+const $=id=>document.getElementById(id), TAU=2*Math.PI, DT=1/300, SEARCH_DT=1/120, AU=260, EPS=4, STAR=160000, LIMIT=9000;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), hypot=Math.hypot, deg=x=>Math.atan2(Math.sin(x),Math.cos(x))*180/Math.PI, fmt=x=>Math.round(x).toLocaleString('ja-JP');
+// v2.6: 機体耐久（Hull）の最大値。太陽熱・衝突で減少し、テラ軌道港で修理する。
+const maxHull=()=>100;
+// 実太陽系の軌道長半径比（Terra=260=1AU, AU=260）。ゲーム用円公転モデル。
+const bodies=[
+ {id:'sol',name:'ソル',R:32,mu:STAR,color:'#ffd27f'},
+ {id:'mercury',name:'マーキュリー',R:7,mu:280,r:100.62,phi:1.72,ring:13,color:'#c9b8a8'},
+ {id:'venus',name:'ヴィーナス',R:9,mu:460,r:187.98,phi:2.31,ring:15,color:'#e8c07a'},
+ {id:'terra',name:'テラ',R:9.5,mu:500,r:260,phi:0,ring:16,color:'#71dbff'},
+ {id:'mars',name:'マルス',R:8,mu:360,r:396.24,phi:.43,ring:14,color:'#f3a080'},
+ {id:'jove',name:'ジュピター',R:22,mu:6800,r:1352.78,phi:.87,fly:110,color:'#efba82'},
+ {id:'saturn',name:'サターン',R:18,mu:4800,r:2479.62,phi:1.05,fly:95,hasRings:true,color:'#e6d29a'},
+ {id:'uranus',name:'ウラヌス',R:14,mu:2500,r:4989.4,phi:1.45,fly:75,color:'#9fe4e0'},
+ {id:'ice',name:'ネプチューン',R:12,mu:1100,r:7818.2,phi:1.22,ring:19,color:'#98aaff'},
+ {id:'luna',name:'ルナ',parent:'terra',R:4.5,mu:95,r:34,phi:.55,ring:9,color:'#c8d0d8'},
+ {id:'io',name:'イオ',parent:'jove',R:5.0,mu:130,r:44,phi:.2,ring:10,color:'#e8d36a'},
+ {id:'europa',name:'エウロパ',parent:'jove',R:4.8,mu:115,r:63,phi:1.1,ring:10,color:'#b7d7e8'},
+ {id:'ganymede',name:'ガニメデ',parent:'jove',R:6.0,mu:160,r:84,phi:2.2,ring:11,color:'#b7a98f'},
+ {id:'callisto',name:'カリスト',parent:'jove',R:5.5,mu:140,r:106,phi:3.1,ring:11,color:'#8d8478'},
+ {id:'enceladus',name:'エンケラドゥス',parent:'saturn',R:4.5,mu:90,r:46,phi:.8,ring:9.5,color:'#d9f0f7'},
+ {id:'titan',name:'タイタン',parent:'saturn',R:6.2,mu:170,r:74,phi:2.4,ring:11.5,color:'#d9b36c'}
+];
+const byId=Object.fromEntries(bodies.map(b=>[b.id,b]));
+for(const b of bodies) b.n=b.parent?Math.sqrt(byId[b.parent].mu/b.r**3):(b.r?Math.sqrt(STAR/b.r**3):0);
+const goods=[
+ {id:'lunar_reg',name:'レゴリス',port:'luna',buy:60,baseSell:140,m:1.0,fact:'レゴリスは天体の表面を覆う、固まっていない岩片や砂・塵の層。月のレゴリスには、衝突でできたガラスも含まれる。'},
+ {id:'titanium',name:'高純度チタン鉱',port:'mercury',buy:320,baseSell:780,m:4.5,fact:'チタンは軽くて強い金属。太陽に近いマーキュリーでは、昼と夜の温度差が600℃近くに達する。'},
+ {id:'helium3',name:'太陽風ヘリウム3',port:'mercury',buy:550,baseSell:1350,m:0.5,fact:'ヘリウム3は核融合燃料として研究される同位体。太陽風に含まれるため、磁場の弱い天体表面に堆積しうる。'},
+ {id:'venus_aerosol',name:'硫酸エアロゾル結晶',port:'venus',buy:220,baseSell:520,m:2.5,fact:'金星の雲は硫酸の液滴でできている。地表気圧は地球の約90倍で、温室効果により非常に高温。'},
+ {id:'terra_machine',name:'精密機械',port:'terra',buy:150,baseSell:120,m:2.0,fact:'地球の精密機械は、真空・低温・低重力の現場で高い価値を持つ。辺境の衛星では交換部品が貴重。'},
+ {id:'iron',name:'酸化鉄の結晶',port:'mars',buy:180,baseSell:420,m:3.0,fact:'火星が赤っぽく見えるのは、表面の塵などに酸化鉄が含まれているため。'},
+ {id:'io_sulfur',name:'硫黄結晶',port:'io',buy:1000,baseSell:1550,m:3.5,fact:'イオは太陽系で最も火山活動が活発な天体。硫黄化合物が表面を彩り、宇宙空間へ噴出している。'},
+ {id:'europa_ice',name:'氷床サンプル',port:'europa',buy:1600,baseSell:3400,m:2.0,fact:'エウロパの氷殻の下には液体の海があると考えられている。生命探査の最重要ターゲットの一つ。'},
+ {id:'ganymede_ore',name:'磁気鉱石',port:'ganymede',buy:2200,baseSell:5200,m:6.0,fact:'ガニメデは太陽系最大の衛星で、衛星としては珍しく固有の磁場を持つ。'},
+ {id:'callisto_core',name:'古氷コア',port:'callisto',buy:1200,baseSell:2700,m:4.0,fact:'カリストは古いクレーターに覆われた氷衛星。表層はあまり更新されておらず、太陽系初期の記録を残す。'},
+ {id:'enceladus_water',name:'間欠泉水',port:'enceladus',buy:1400,baseSell:3300,m:1.5,fact:'エンケラドゥスの南極からは水蒸気のプリュームが噴出している。氷粒は土星のE環の材料になる。'},
+ {id:'titan_methane',name:'液体メタン',port:'titan',buy:5400,baseSell:13000,m:3.5,fact:'タイタンには液体メタン・エタンの湖や海がある。厚い大気を持つ唯一の衛星として知られる。'},
+ {id:'methane_hydrate',name:'メタンハイドレート',port:'ice',buy:3300,baseSell:8000,m:5.0,fact:'水分子の籠状構造にメタンが取り込まれた固体。高圧・低温で安定しやすい。'},
+ {id:'metal_hydrogen',name:'金属水素コア',port:'ice',buy:8800,baseSell:20000,m:10.0,fact:'超高圧で水素が金属的に振る舞うと考えられる。ネプチューンで採掘して持ち帰れるという設定はフィクション。'}
+];
+const goodsById=Object.fromEntries(goods.map(g=>[g.id,g]));
+const upgrades=[
+ {id:'tank',name:'燃料タンク拡張',start:640,desc:'1段階につき燃料容量 +2.0 t'},
+ {id:'frame',name:'ボディ軽量化',start:840,desc:'1段階につき機体の基礎質量 −0.7 t'},
+ {id:'engine',name:'メインスラスター強化',start:1080,desc:'1段階につき推力 +140'},
+ {id:'cargo',name:'貨物室拡張',start:960,desc:'1段階につき最大積載量 +15 t'},
+ {id:'computer',name:'軌道予測コンピュータ',start:1000,desc:'1段階につき軌道予測線の表示時間 +2.5 秒'},
+ {id:'rcs',name:'姿勢制御・着陸アシスト',start:1200,desc:'1段階につき旋回速度 +8% ＆ 安全軌道の許容誤差 +4%'}
+];
+const awards={
+ launch:['地球圏の迷子','初めて発進する'],
+ gravity:['重力サーファー','無噴射のスイングバイで、恒星基準の速さが1.5倍以上になる'],
+ heavy:['ヘビー級トランスポーター','初期満タン総質量の3倍（60 t）以上でテラに帰還する'],
+ pioneer:['太陽系開拓者','ネプチューンに着陸した航海でテラに帰還する'],
+ voyager:['ボイジャーの継承者','8品目を売却し、航行中に恒星から4.4ゲームAU以上へ到達する'],
+ giants:['巨大惑星サーファー','ジュピター・サターン・ウラヌスの3つすべてでスイングバイを行う'],
+ moons:['衛星ランナー','3つの異なる衛星に着陸する']
+};
+const SAVE='orbital-slingshot-v1';
+function newProfile(){return {credits:900,levels:Object.fromEntries(upgrades.map(u=>[u.id,0])),cargo:{},record:{},awards:{},last:'',flybys:0,score:0,far:0,port:'terra',flight:false,iceTrip:false,t:0,fuel:8,hull:100,flybyIds:{},moonVisits:{},charts:{},visited:{terra:true},
+ // v2.2: 帰還実績（着陸→テラ帰還で確定）と、現在の航海で着陸した天体
+ returned:{},tripVisited:{},
+ nav:{target:null,zoom:2.55,vectors:false,relative:false},snapshot:null,version:2};}
+let hasSave=false,activated=false,loadNotice='';
+const anyObj=x=>x&&typeof x==='object'&&!Array.isArray(x),positive=(x,def=0)=>Number.isFinite(x)&&x>=0?x:def;
+const truthMap=(obj,ids)=>Object.fromEntries(ids.filter(k=>anyObj(obj)&&obj[k]===true).map(k=>[k,true]));
+function restore(){
+ const p=newProfile();hasSave=false;loadNotice='';
+ try{
+  const raw=localStorage.getItem(SAVE);if(raw===null)return p;
+  const x=JSON.parse(raw);
+  if(!anyObj(x)||!anyObj(x.levels)||!anyObj(x.cargo)||!anyObj(x.record)||!anyObj(x.awards)||!Number.isFinite(x.t)||!Number.isFinite(x.credits))throw Error('format');
+  hasSave=true;const legacy=x.version!==2, ids=bodies.filter(b=>b.id!=='sol').map(b=>b.id);
+  p.port=byId[x.port]?.ring?x.port:'terra';p.credits=positive(x.credits,900);p.t=positive(x.t);
+  for(const u of upgrades)p.levels[u.id]=clamp(Math.floor(positive(x.levels[u.id])),0,10);
+  for(const g of goods){const n=Math.floor(positive(x.cargo[g.id]));if(n)p.cargo[g.id]=n;
+   const r=x.record[g.id];if(anyObj(r))p.record[g.id]={seen:!!r.seen,units:Math.floor(positive(r.units)),best:positive(r.best)};
+  }
+  p.awards=truthMap(x.awards,Object.keys(awards));p.last=p.awards[x.last]===true?x.last:'';
+  for(const k of ['flybys','score','far'])p[k]=positive(x[k]);
+  p.iceTrip=x.iceTrip===true;
+  p.flybyIds=truthMap(x.flybyIds,bodies.filter(b=>b.fly).map(b=>b.id));p.moonVisits=truthMap(x.moonVisits,bodies.filter(b=>b.parent).map(b=>b.id));
+  p.visited={terra:true,...p.moonVisits,...truthMap(x.visited,bodies.filter(b=>b.ring).map(b=>b.id)),[p.port]:true};p.charts=truthMap(x.charts,ids);
+  // v2.2: 帰還実績マップ。旧セーブには存在しないため空で補完する（進行状況は失わない）。
+  p.returned=truthMap(x.returned,ids);p.tripVisited=truthMap(x.tripVisited,ids);
+  // 旧セーブの「測量データ取得済み天体」は、行って帰ってきた実績として引き継ぐ（目的地マップの解放を継続）
+  for(const id of Object.keys(p.charts))p.returned[id]=true;
+  const cap=8+2*p.levels.tank;p.fuel=legacy&&!x.flight&&p.port==='terra'?cap:clamp(positive(x.fuel,cap),0,cap);
+  // v2.6: 機体耐久の復元。旧セーブには無いので満タン（100）で補完する。
+  p.hull=clamp(positive(x.hull,maxHull()),1,maxHull());
+  const s=x.snapshot,n=anyObj(x.nav)?x.nav:{};
+  // v2.1: 目標天体の復元は測量データの有無に依存しない（未測量でも目標として復元）
+  // v2.2: 初期目的地は未設定。保存された目標が無効なら null に戻す。
+  const navTarget=byId[n.target]&&n.target!=='sol'?n.target:null;
+  p.nav={target:navTarget,zoom:clamp(positive(n.zoom,2.55),.02,9),vectors:n.vectors===true,relative:n.relative===true};
+  if(x.flight===true&&anyObj(s)&&['x','y','vx','vy','a'].every(k=>Number.isFinite(s[k]))&&hypot(s.x,s.y)<=LIMIT){
+   const history=anyObj(s.encounters)?s.encounters:{};
+   p.flight=true;p.snapshot={x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a,warp:[1,2,4].includes(s.warp)?s.warp:1,assist:s.assist===true&&!!p.nav.target,encounters:Object.fromEntries(Object.entries(history).filter(([k,v])=>p.flybyIds&&byId[k]?.fly&&anyObj(v)&&Number.isFinite(v.min)&&Number.isFinite(v.speed)&&v.speed>0).map(([k,v])=>[k,{min:v.min,speed:v.speed,burn:!!v.burn}]))};
+  }else if(x.flight){loadNotice='復元できる飛行座標がないため、最後の出港地に停泊状態で再開します。資金・燃料・積荷は引き継ぎました。';}
+  return p;
+ }catch{loadNotice='保存データを読み込めませんでした。「新しい航海」で開始できます。';return p;}
+}
+let profile=restore(),time=profile.t,port=profile.port,flight=false,paused=true,warp=1,target=profile.nav.target,vectors=profile.nav.vectors,relative=profile.nav.relative,zoom=profile.nav.zoom,ready=null,assist=false,note='',noteUntil=0,launchAngle=0,launchSpeed=12,launchAim=null,solution=null,confirmAbort=false;
+let keys=new Set(), held=new Map(), pointer=null, encounters=new Map(), frameStamp=performance.now(), accumulator=0, lastHUD=0, lastTrail=0, trail=[], prediction=[], orbitPlanCache=null, plume=0;
+// v2.4: draw() 内のエフェクト（シェイク・衝撃波）を実時間で進めるための前回描画時刻
+let drawStamp=0;
+// v2.5: 積荷ロスト演出（コンテナ破片パーティクル・レトロRPG風フローティングテキスト・衝突フラッシュ）
+let debrisParticles=[], floatingTexts=[], impactFlash=0;
+// v2.5: 速度連動ダイナミックカメラ（進行方向へのリード＆演出ズーム）
+const camLead={x:0,y:0,zoomScale:1.0};
+// v2.5: Web Audio プロシージャル音響エンジン（外部ファイルなしでリアルタイム合成）
+const sfx={
+ ctx:null, muted:false, thrustGain:null, chargeOsc:null, chargeGain:null, prevWindow:false,
+ master:null, thrustFilter:null, noiseBuf:null, started:false,
+ // 最初の pointerdown / keydown で AudioContext を生成し、連続音ノードを初期化する
+ init(){
+  if(this.ctx)return this.ctx;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  try{
+   const ctx=new AC();
+   this.ctx=ctx;
+   const master=ctx.createGain();
+   master.gain.value=this.muted?0:0.9;
+   master.connect(ctx.destination);
+   this.master=master;
+   // ホワイトノイズバッファ（2秒・ループ再生）
+   const buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2),ctx.sampleRate);
+   const data=buf.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+   this.noiseBuf=buf;
+   // スラスター連続音：ノイズ → ローパス → GainNode（初期ゲイン0）
+   const nsrc=ctx.createBufferSource();
+   nsrc.buffer=buf;nsrc.loop=true;
+   const lp=ctx.createBiquadFilter();
+   lp.type='lowpass';lp.frequency.value=760;lp.Q.value=.7;
+   const tg=ctx.createGain();tg.gain.value=0;
+   nsrc.connect(lp);lp.connect(tg);tg.connect(master);
+   nsrc.start(0);
+   this.thrustGain=tg;this.thrustFilter=lp;
+   // 重力チャージ連続音：オシレーター → GainNode（初期ゲイン0）
+   const osc=ctx.createOscillator();
+   osc.type='sawtooth';osc.frequency.value=90;
+   const cg=ctx.createGain();cg.gain.value=0;
+   osc.connect(cg);cg.connect(master);
+   osc.start(0);
+   this.chargeOsc=osc;this.chargeGain=cg;
+   this.started=true;
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   return ctx;
+  }catch{this.ctx=null;return null;}
+ },
+ // AudioParam を滑らかに変化させる
+ ramp(param,value,tc=0.03){
+  if(!param||!this.ctx)return;
+  try{param.setTargetAtTime(value,this.ctx.currentTime,tc);}catch{try{param.value=value;}catch{}}
+ },
+ // ワンショットのサイン/矩形波（周波数スイープ対応）
+ tone({freq=440,to=null,type='sine',dur=.2,gain=.2,delay=0,attack=.006}){
+  const ctx=this.ctx;if(!ctx||this.muted)return;
+  try{
+   const t0=ctx.currentTime+delay;
+   const osc=ctx.createOscillator();
+   osc.type=type;osc.frequency.setValueAtTime(freq,t0);
+   if(to!==null)osc.frequency.exponentialRampToValueAtTime(Math.max(1,to),t0+dur);
+   const g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t0);
+   g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t0+attack);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+   osc.connect(g);g.connect(this.master);
+   osc.start(t0);osc.stop(t0+dur+.02);
+  }catch{}
+ },
+ // ワンショットのノイズ（バンドパス／ローパス）
+ noise({dur=.2,gain=.2,delay=0,type='bandpass',freq=1200,q=1,to=null}){
+  const ctx=this.ctx;if(!ctx||this.muted||!this.noiseBuf)return;
+  try{
+   const t0=ctx.currentTime+delay;
+   const src=ctx.createBufferSource();src.buffer=this.noiseBuf;
+   const f=ctx.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t0);f.Q.value=q;
+   if(to!==null)f.frequency.exponentialRampToValueAtTime(Math.max(20,to),t0+dur);
+   const g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t0);
+   g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t0+.008);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+   src.connect(f);f.connect(g);g.connect(this.master);
+   src.start(t0);src.stop(t0+dur+.03);
+  }catch{}
+ },
+ // 3) 点火ウィンドウ突入チャイム 880Hz → 1320Hz
+ chime(){
+  this.init();
+  this.tone({freq:880,to:1320,type:'sine',dur:.14,gain:.17});
+  this.tone({freq:1760,type:'sine',dur:.10,gain:.05,delay:.03});
+ },
+ // 4) オーベルト・バースト発動音
+ playBurst(){
+  this.init();
+  // 145Hz → 32Hz に急降下する重低音
+  this.tone({freq:145,to:32,type:'sine',dur:.35,gain:.34});
+  this.tone({freq:290,to:64,type:'triangle',dur:.22,gain:.12});
+  // バンドパスノイズの衝撃音
+  this.noise({dur:.34,gain:.26,type:'bandpass',freq:1500,q:.8,to:180});
+  // 587 / 880 / 1174 Hz の短い高音アルペジオ
+  [587,880,1174].forEach((f,i)=>this.tone({freq:f,type:'triangle',dur:.16,gain:.13,delay:.02+i*.055}));
+ },
+ // 5) 衝突バウンス＆積荷ロスト音
+ playCrash(lost=0){
+  this.init();
+  this.tone({freq:110,to:28,type:'square',dur:.30,gain:.30});
+  this.noise({dur:.30,gain:.28,type:'lowpass',freq:900,q:.9,to:120});
+  // 積荷を失った場合はコンテナ散乱の短い高いクリックを連続再生
+  const n=clamp(lost,0,8);
+  for(let i=0;i<n;i++)this.noise({dur:.055,gain:.10,type:'bandpass',freq:2200+Math.random()*1800,q:6,delay:.10+i*.045});
+ },
+ // 6) 着陸ドッキング音
+ playLand(){
+  this.init();
+  this.tone({freq:95,to:70,type:'sine',dur:.22,gain:.28});
+  this.noise({dur:.16,gain:.10,type:'lowpass',freq:520,q:.7});
+  // 440 / 554.37 / 659.25 Hz の温かい和音（0.45秒フェードアウト）
+  [440,554.37,659.25].forEach((f,i)=>this.tone({freq:f,type:'sine',dur:.45,gain:.11,delay:.03+i*.01,attack:.05}));
+ },
+ // 1)2) 毎フレーム更新する連続音（スラスター／重力チャージ）
+ update(){
+  if(!this.ctx)return;
+  const ctx=this.ctx;
+  // 自動再生制限に備え、suspended のときは毎秒1回まで resume を試す（連続警告を避ける）
+  if(ctx.state==='suspended'){
+   const now=performance.now();
+   if(!this._resumeAt||now-this._resumeAt>1000){this._resumeAt=now;ctx.resume().catch(()=>{});}
+  }
+  const active=view.id==='flight'&&flight&&!paused&&!this.muted;
+  // スラスター：噴射量とオーバードライブで音量を 0.08〜0.16 に変化
+  if(active&&Math.abs(plume)>0.02){
+   const base=0.08+0.08*clamp(Math.abs(plume),0,1);
+   const gain=oberth.overdrive>0?Math.min(0.16,base*1.5):base;
+   this.ramp(this.thrustGain.gain,gain,0.05);
+   if(this.thrustFilter)this.ramp(this.thrustFilter.frequency,620+900*clamp(Math.abs(plume),0,1)+(oberth.overdrive>0?500:0),0.06);
+  }else{
+   this.ramp(this.thrustGain.gain,0,0.06);
+  }
+  // 重力チャージ：周波数 90〜360Hz、音量 0.02〜0.08
+  if(active&&oberth.charge>0.05){
+   this.ramp(this.chargeOsc.frequency,90+270*oberth.charge,0.05);
+   this.ramp(this.chargeGain.gain,0.02+0.06*oberth.charge,0.06);
+  }else{
+   this.ramp(this.chargeGain.gain,0,0.08);
+  }
+  // 3) 点火ウィンドウ突入のチャイム（立ち上がりエッジで1回）
+  if(!this.prevWindow&&oberth.inWindow&&view.id==='flight'&&flight&&!paused)this.chime();
+  this.prevWindow=oberth.inWindow;
+ },
+ toggle(){
+  this.muted=!this.muted;
+  if(this.muted){
+   // ミュート時は連続音も即座に落とす
+   if(this.ctx){this.ramp(this.thrustGain?.gain,0,0.02);this.ramp(this.chargeGain?.gain,0,0.02);this.ramp(this.master?.gain,0,0.02);}
+  }else{
+   this.init();
+   if(this.master)this.ramp(this.master.gain,0.9,0.03);
+  }
+  return this.muted;
+ }
+};
+// v2.2: 接近アシストのサンプル＆ホールド用キャッシュ
+let assistCache=null, assistStep=0;
+const ASSIST_RANGE_RATIO=3.0;   // 発動可能距離（安全軌道半径の3倍以内）
+const ASSIST_KEEP_RATIO=4.0;    // 作動中の継続上限（4倍を超えたら自動解除）
+const tank=()=>8+2*profile.levels.tank, dry=()=>12-.7*profile.levels.frame, thrust=()=>560+140*profile.levels.engine, cargoLimit=()=>40+15*profile.levels.cargo, horizon=()=>10+2.5*profile.levels.computer, turnRate=()=>2.7*(1+.08*profile.levels.rcs), cargoMass=()=>goods.reduce((m,g)=>m+g.m*(profile.cargo[g.id]||0),0), mass=(fuel=ship.fuel)=>dry()+cargoMass()+fuel;
+const ship={x:0,y:0,vx:0,vy:0,a:0,fuel:clamp(profile.fuel,0,tank()),hull:clamp(profile.hull??maxHull(),1,maxHull())};
+const nextFuel=force=>.52*force/560;
+function save(){
+ if(!activated)return;
+ Object.assign(profile,{version:2,port,flight,t:time,fuel:ship.fuel,hull:ship.hull,nav:{target,zoom,vectors,relative},snapshot:flight?{x:ship.x,y:ship.y,vx:ship.vx,vy:ship.vy,a:ship.a,warp,assist,encounters:Object.fromEntries(encounters)}:null});
+ try{localStorage.setItem(SAVE,JSON.stringify(profile));hasSave=true;}catch{loadNotice='このブラウザでは保存できません。このタブ内でのみ航海を継続できます。';}
+}
+function loadRuntime(p){
+ profile=p;time=p.t;port=p.port;flight=p.flight;paused=true;target=p.nav.target??null;vectors=p.nav.vectors??false;relative=p.nav.relative??false;zoom=clamp(p.nav.zoom??2.55,minFlightZoom(),9);
+ resetCameraTrail();resetPlan();note='';noteUntil=0;ship.fuel=p.fuel;ship.hull=clamp(p.hull??maxHull(),1,maxHull());
+ if(flight){const s=p.snapshot;Object.assign(ship,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a});warp=s.warp;assist=s.assist;encounters=new Map(Object.entries(s.encounters));ready=ephem(time).find(q=>safe(ship,q))??null;}
+ else{warp=1;dockPose();}
+}
+function unlock(id){if(!profile.awards[id]){profile.awards[id]=true;profile.last=id;}}
+function completion(){const sold=goods.filter(g=>profile.record[g.id]?.units>0).length;if(sold>=8&&profile.far>=4.4)unlock('voyager');}
+function say(s,seconds=5){note=s;noteUntil=performance.now()+1000*seconds;updateHUD();}
+function targetLabel(b){return b.parent?`${byId[b.parent].name}：${b.name}`:b.name;}
+// v2.2: 位置測量データ（profile.charts）の取得状況から決まる「表示限界半径」。
+// 未取得（またはテラ以下の内惑星のみ）ならテラ軌道半径。より遠い天体を取得するたびに広がる。
+function bodySolarDistance(b){return b.parent?byId[b.parent].r+b.r:(b.r||0);}
+function getChartedMaxRadius(){
+ let dmax=0;
+ for(const b of bodies){
+  if(b.id==='sol')continue;
+  if(profile.charts[b.id]===true)dmax=Math.max(dmax,bodySolarDistance(b));
+ }
+ const terra=byId['terra'].r;
+ return dmax>terra?terra+dmax:terra;
+}
+// v2.2: 航行画面の最大ズームアウト。軌道予測コンピュータ Lv.0〜10 で表示半径 1,600u → 8,000u。
+// 表示半径 ≈ 320 / zoom なので minFlightZoom は 0.20 → 0.04 と線形に変化する。
+const flightViewRadius=()=>1600+640*clamp(profile.levels.computer,0,10);
+const minFlightZoom=()=>320/flightViewRadius();
+function ephem(t){
+ const posMap={};
+ for(const b of bodies){
+  if(b.parent)continue;
+  const a=(b.phi||0)+(b.n||0)*t,r=b.r||0,c=Math.cos(a),s=Math.sin(a);
+  posMap[b.id]={b,x:r*c,y:r*s,vx:-r*(b.n||0)*s,vy:r*(b.n||0)*c};
+ }
+ for(const b of bodies){
+  if(!b.parent)continue;
+  const par=posMap[b.parent];
+  const a=(b.phi||0)+b.n*t,c=Math.cos(a),s=Math.sin(a);
+  const rx=b.r*c,ry=b.r*s,rvx=-b.r*b.n*s,rvy=b.r*b.n*c;
+  posMap[b.id]={b,x:par.x+rx,y:par.y+ry,vx:par.vx+rvx,vy:par.vy+rvy};
+ }
+ return bodies.map(b=>posMap[b.id]);
+}
+function gravity(x,y,positions){let ax=0,ay=0;for(const p of positions){const dx=p.x-x,dy=p.y-y,q=dx*dx+dy*dy+EPS*EPS,k=p.b.mu/(q*Math.sqrt(q));ax+=k*dx;ay+=k*dy;}return [ax,ay];}
+function advance(s,positions,ax=0,ay=0,dt=DT){const [gx,gy]=gravity(s.x,s.y,positions);s.vx+=(gx+ax)*dt;s.vy+=(gy+ay)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;}
+function segmentMin(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,u=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1);return hypot(ax+dx*u,ay+dy*u);}
+function collision(x,y,s,a,b){for(let i=0;i<a.length;i++)if(segmentMin(x-a[i].x,y-a[i].y,s.x-b[i].x,s.y-b[i].y)<=a[i].b.R)return a[i].b;return null;}
+function circular(b,r){return Math.sqrt(b.mu*r*r/(r*r+EPS*EPS)**1.5);}
+function relativeTo(s,p){const x=s.x-p.x,y=s.y-p.y,r=hypot(x,y),ux=x/(r||1),uy=y/(r||1),vx=s.vx-p.vx,vy=s.vy-p.vy;return {r,ux,uy,vx,vy,vr:vx*ux+vy*uy,vt:-vx*uy+vy*ux,v:hypot(vx,vy)};}
+function safe(s,p){
+ if(!p.b.ring)return false;
+ const tol=1+.04*profile.levels.rcs;
+ const q=relativeTo(s,p),v=circular(p.b,q.r);
+ // v2.2: 手動操作でも着陸しやすいよう許容範囲を緩和（高度・半径方向速度・接線方向速度）
+ return Math.abs(q.r-p.b.ring)<=p.b.ring*.34*tol&&Math.abs(q.vr)<=3.2*tol&&Math.abs(Math.abs(q.vt)-v)<=Math.max(1.8,v*.45)*tol;
+}
+// v2.3: 緑の安全軌道帯は safe() の高度許容（ring*0.34*tol）と視覚的に一致させる
+const safeBandWidth=b=>b.ring*.34*(1+.04*profile.levels.rcs);
+function clearInput(){keys.clear();held.clear();pointer=null;plume=0;assistCache=null;assistStep=0;oberth.holding=false;}
+// v2.6: オーベルト・バースト — 有効圏半径。恒星ソルにも対応（R=32 → 99.2 u）。
+// ガス惑星は fly（スイングバイ有効半径）、その他の天体は R*5.5 と ring*2.2 の大きい方。
+const oberthRadius = b => b.id === 'sol'
+ ? b.R * 3.1
+ : (b.fly || Math.max(b.R * 5.5, (b.ring || 0) * 2.2));
+// 表面近接率（危険度）p: 有効圏の縁で0、天体表面近くで1。
+const oberthProximity = (b, r) => {
+ const zone = oberthRadius(b);
+ if (!zone) return 0;
+ return clamp((zone - r) / Math.max(1, zone - b.R * 1.15), 0, 1);
+};
+// v2.4: オーベルト・バーストのグローバル状態
+const oberth = {
+ bodyId: null,       // 現在チャージ中の天体ID
+ charge: 0,          // チャージ量 (0.0 〜 1.0)
+ peakCharge: 0,      // 今回の接近での最大チャージ量
+ holding: false,     // v2.6: チャージキーを押しっぱなしにしているか
+ tangentX: 0,        // v2.6: 解放時に飛ぶ接線方向の単位ベクトルX
+ tangentY: 0,        // v2.6: 解放時に飛ぶ接線方向の単位ベクトルY
+ inWindow: false,    // v2.6: いつでも解放・発動できる状態（チャージ25%以上でホールド中）
+ overdrive: 0,       // バースト後のオーバードライブ残り秒数
+ cooldown: 0,        // 連続誤爆防止クールダウン秒数
+ hitstop: 0,         // ヒットストップ残り秒数（実時間ベース）
+ shake: 0,           // 画面シェイク強度
+ shockwaves: []      // 衝撃波エフェクト配列 [{x, y, r, maxR, alpha}]
+};
+function resetCameraTrail(){
+ ready=null;trail=[];prediction=[];lastTrail=time;encounters.clear();accumulator=0;assist=false;plume=0;clearInput();
+ // v2.4: オーベルト・バースト状態の初期化
+ oberth.bodyId=null;oberth.charge=0;oberth.peakCharge=0;oberth.inWindow=false;oberth.holding=false;oberth.tangentX=0;oberth.tangentY=0;
+ oberth.overdrive=0;oberth.cooldown=0;oberth.hitstop=0;oberth.shake=0;oberth.shockwaves.length=0;
+ // v2.5: 積荷ロスト演出・ダイナミックカメラの初期化
+ debrisParticles.length=0;floatingTexts.length=0;impactFlash=0;
+ camLead.x=0;camLead.y=0;camLead.zoomScale=1.0;
+}
+// 色の線形補間（シアン→琥珀の近点マーカー用）
+function mixHex(a,b,t){
+ const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ const A=p(a),B=p(b);
+ return `rgb(${Math.round(A[0]+(B[0]-A[0])*t)},${Math.round(A[1]+(B[1]-A[1])*t)},${Math.round(A[2]+(B[2]-A[2])*t)})`;
+}
+function dockPose(){const p=ephem(time).find(p=>p.b.id===port);Object.assign(ship,{x:p.x+p.b.ring,y:p.y,vx:p.vx,vy:p.vy,a:0});}
+function finish(reason,p=null){
+ const arrivingMass=mass();
+ flight=false;paused=false;warp=1;confirmAbort=false;resetCameraTrail();
+ if(p){
+  port=p.b.id;
+  if(port==='ice')profile.iceTrip=true;
+  if(p.b.parent){profile.moonVisits[p.b.id]=true;if(Object.keys(profile.moonVisits).length>=3)unlock('moons');}
+  // v2.2: 着陸先を「今回の航海の訪問先」として一時記録
+  if(port!=='terra')profile.tripVisited[port]=true;
+  if(port==='terra'){
+   if(arrivingMass>=60)unlock('heavy');
+   if(profile.iceTrip)unlock('pioneer');
+   profile.iceTrip=false;ship.fuel=tank();
+   // v2.2: テラへ正常帰還した時点で、今回の航海の訪問先を「行って帰ってきた天体」として確定
+   for(const id of Object.keys(profile.tripVisited))profile.returned[id]=true;
+   profile.returned.terra=true;
+   profile.tripVisited={};
+  }
+  profile.visited[port]=true;
+  if(target===port)target=null;
+ }else{
+  // v2.2: 衝突・救助圏外離脱・緊急帰還では帰還実績を追加せず、今回の訪問記録を破棄
+  profile.tripVisited={};
+  profile.cargo={};profile.iceTrip=false;port='terra';target=null;ship.fuel=tank();time=0;
+  // v2.6: 強制帰還（大破・緊急帰還）では積荷全ロスト＆テラ再スタートと同時に機体耐久も全回復させる
+  ship.hull=maxHull();profile.hull=maxHull();
+ }
+ dockPose();resetPlan();save();openPort(reason);updateHUD();
+}
+function land(){if(!flight||paused)return;const p=ephem(time).find(p=>safe(ship,p));if(p){sfx.playLand();finish(`${p.b.name}の安全軌道にドッキングしました。`,p);}}
+function checkSwing(e,original,s,p,q,burn,report){
+ const b=p.b,old=relativeTo(original,p),now=relativeTo(s,q);
+ if(!e&&old.r>b.fly&&now.r<=b.fly&&now.vr<0)e={min:now.r,speed:hypot(original.vx,original.vy),burn:false};
+ if(!e)return null;
+ e.min=Math.min(e.min,now.r);e.burn||=burn;
+ if(now.r>b.fly&&now.vr>0){
+  const exit=hypot(s.vx,s.vy),vEsc=Math.sqrt(2*b.mu/Math.sqrt(now.r**2+EPS**2));
+  if(!e.burn&&e.min<=b.fly*.70&&now.v>=vEsc&&exit>e.speed+.6)report(e.speed,exit,b.id);
+  return null;
+ }
+ return e;
+}
+function swing(before,after,burn){
+ for(const p of before){
+  if(!p.b.fly)continue;
+  const q=after.find(a=>a.b===p.b);
+  if(!q)continue;
+  const e=encounters.get(p.b.id);
+  const ne=checkSwing(e,before,ship,p,q,burn,(enter,exit,id)=>{
+   profile.flybys++;profile.score+=100;
+   if(exit/enter>=1.5)unlock('gravity');
+   if(id){
+    profile.flybyIds[id]=true;
+    if(['jove','saturn','uranus'].every(k=>profile.flybyIds[k]))unlock('giants');
+   }
+   save();
+   say(`SWING-BY BONUS! ${byId[id]?.name||''} ${enter.toFixed(1)} → ${exit.toFixed(1)} u/s ・ +100 pt`,7);
+  });
+  if(ne)encounters.set(p.b.id,ne);else encounters.delete(p.b.id);
+ }
+}
+const keyOn=k=>keys.has(k)||keys.has(({w:'arrowup',s:'arrowdown',a:'arrowleft',d:'arrowright'})[k])||[...held.values()].includes(k);
+
+// v2.1: 3段階PD誘導。半径方向・接線方向の相対運動を制御し、求心項と重力差を補正する。
+// 目標は「安全軌道への投入」であり、自動着陸は行わない。
+// v2.2: 「姿勢制御・着陸アシスト(rsc)」Lv.0〜10 に応じて、更新間隔・PDゲイン・不感帯を補間する。
+function assistPhaseOf(q,R){
+ const ratio=q.r/R;
+ if(ratio>3)return '接近中';
+ if(ratio>1.5)return '減速中';
+ if(ratio>1.05)return '軌道投入中';
+ return '安定化中';
+}
+// rcs レベル（0〜10）から誘導の質を求める。Lv.0=粗いアシスト、Lv.10=従来の高精度制御。
+function assistTuning(){
+ const t=clamp(profile.levels.rcs/10,0,1);
+ return {
+  t,
+  interval:Math.max(1,Math.round(75-74*t)),   // 75 step（約0.25秒）→ 1 step（毎フレーム）
+  kpvr:1.35+1.65*t,                            // 1.35 → 3.0
+  kpvt:1.0+1.2*t,                              // 1.0 → 2.2
+  deadband:.30-.15*t                           // R*0.30 → R*0.15
+ };
+}
+function guide(p,available,positions){
+ const q=relativeTo(ship,p);
+ const R=p.b.ring;
+ const tune=assistTuning();
+ const vc=circular(p.b,q.r);
+ const err=q.r-R;
+ const urx=q.ux,ury=q.uy,utx=-q.uy,uty=q.ux;
+ // 望ましい半径速度: 距離偏差に比例、最大接近速度は減速能力で制限
+ let vr_des=0;
+ if(Math.abs(err)>R*tune.deadband){
+  const maxApproach=Math.min(14,Math.sqrt(Math.max(0,2*available*.4*Math.abs(err))));
+  vr_des=-Math.sign(err)*Math.min(Math.abs(err)*0.42,maxApproach);
+ }
+ // 望ましい接線速度: 距離が近いほど円軌道速度へ寄せる
+ const vcW=clamp(1-Math.abs(err)/(R*3),.25,1);
+ const vt_des=q.vt+vcW*(vc-q.vt);
+ // 相対極座標の運動方程式: vr' = a·ur + vt²/r, vt' = a·ut - vr·vt/r
+ const kpvr=tune.kpvr,kpvt=tune.kpvt;
+ const a_r=kpvr*(vr_des-q.vr)-q.vt*q.vt/(q.r||1);
+ const a_t=kpvt*(vt_des-q.vt)+q.vr*q.vt/(q.r||1);
+ const a_rel_x=a_r*urx+a_t*utx, a_rel_y=a_r*ury+a_t*uty;
+ const [gxs,gys]=gravity(ship.x,ship.y,positions);
+ const [gxt,gyt]=gravity(p.x,p.y,positions);
+ let ax=a_rel_x-(gxs-gxt), ay=a_rel_y-(gys-gyt);
+ const mag=hypot(ax,ay);
+ if(mag>available){ax*=available/mag;ay*=available/mag;}
+ return [ax,ay];
+}
+
+function physics(){
+ const pos=ephem(time);
+ pos.x=ship.x;pos.y=ship.y;pos.vx=ship.vx;pos.vy=ship.vy;
+ let ax=0,ay=0;
+ const turn=Number(keyOn('d'))-Number(keyOn('a')),fire=Number(keyOn('w'))-Number(keyOn('s')),pointerActive=!!pointer,retro=keyOn('q');
+ // v2.4: アシスト作動状態は入力処理より前に確定させる（手動入力で assist=false になるため）
+ const manual=turn||fire||pointerActive||retro;
+ if(manual)assist=false;
+ // ===== v2.6: オーベルト・バースト（ドリフト方式） チャージ専用キー =====
+ // Shift / F の長押しでチャージし、キーを離した瞬間に接線方向へバーストする。
+ // 前進噴射（W / ↑ / 画面長押し）による自動発動は廃止（不本意な暴発をなくす）。
+ const chargeKey=keyOn('shift')||keyOn('f');
+ if(oberth.cooldown>0)oberth.cooldown=Math.max(0,oberth.cooldown-DT);
+ if(oberth.overdrive>0)oberth.overdrive=Math.max(0,oberth.overdrive-DT);
+ // 有効圏内で最も表面近接率 prox が高い天体を active とする（クールダウン中は対象外）
+ let oberthActive=null,oberthProx=0,oberthR=0;
+ if(oberth.cooldown<=0){
+  for(const p of pos){
+   const zone=oberthRadius(p.b);
+   if(!zone)continue;
+   const r=hypot(ship.x-p.x,ship.y-p.y);
+   if(r>=zone)continue;
+   const prox=oberthProximity(p.b,r);
+   if(!oberthActive||prox>oberthProx){oberthActive=p;oberthProx=prox;oberthR=r;}
+  }
+ }
+ const oberthQ=oberthActive?relativeTo(ship,oberthActive):null;
+ const oberthVr=oberthQ?oberthQ.vr:0;
+ if(chargeKey){
+  if(oberthActive&&oberthVr<0){
+   // 天体へ落下中（vr < 0）の間チャージが溜まる。表面に近いほど速く溜まる。
+   oberth.holding=true;
+   oberth.bodyId=oberthActive.b.id;
+   const chargeRate=0.28+1.45*oberthProx*oberthProx;
+   oberth.charge=Math.min(1.0,oberth.charge+chargeRate*DT);
+   oberth.peakCharge=Math.max(oberth.peakCharge,oberth.charge);
+  }else if(!oberthActive){
+   // 有効圏から外れたら、押しっぱなしでもチャージは即座に消滅する
+   oberth.charge=0;oberth.holding=false;oberth.bodyId=null;oberth.peakCharge=0;
+  }else if(oberthVr>2.5){
+   // 天体から離脱し始めたら急速に減衰
+   oberth.charge=Math.max(0,oberth.charge-1.2*DT);
+   if(oberth.charge===0){oberth.holding=false;oberth.bodyId=null;oberth.peakCharge=0;}
+  }
+  // 0 <= vr <= 2.5 の猶予（最接近点通過直後）は、すでに溜まっているチャージを維持する
+  // チャージ中は接近アシストと時間加速を解除して、解放のタイミングを逃さない
+  if(oberth.charge>0.02){assist=false;if(warp>1)warp=1;}
+ }
+ // 現在の接線ブースト方向：相対接線速度 vt の向き（垂直落下時は機首ベクトルに近い向き）
+ if(oberthActive&&oberthQ){
+  const t1x=-oberthQ.uy,t1y=oberthQ.ux;
+  const dirSign=Math.abs(oberthQ.vt)>0.5
+   ? Math.sign(oberthQ.vt)
+   : (Math.cos(ship.a)*t1x+Math.sin(ship.a)*t1y>=0?1:-1);
+  oberth.tangentX=t1x*dirSign;
+  oberth.tangentY=t1y*dirSign;
+ }
+ // チャージが最低閾値（25%）以上に達していつでも解放・発動できる状態
+ oberth.inWindow=!!oberthActive&&oberth.holding&&oberth.charge>=0.25;
+ // 長押しが途切れた場合（ポーズ・ウィンドウ非アクティブ等による強制入力クリア）は、
+ // バーストを暴発させずに残ったチャージを急速に減衰させる。
+ if(!chargeKey&&!oberth.holding&&oberth.charge>0){
+  oberth.charge=Math.max(0,oberth.charge-1.2*DT);
+  if(oberth.charge===0){oberth.peakCharge=0;oberth.bodyId=null;}
+ }
+ // オーバードライブ中は推力 1.5 倍・通常噴射の燃料消費なし
+ const overdriving=oberth.overdrive>0;
+ const F=thrust()*(overdriving?1.5:1),available=F/mass(),maxBurn=nextFuel(F)*DT,rate=turnRate();
+ if(retro){
+  const t=pos.find(p=>p.b.id===target)||pos.find(p=>p.b.id==='sol');
+  const rvx=ship.vx-(t?t.vx:0),rvy=ship.vy-(t?t.vy:0);
+  if(hypot(rvx,rvy)>0.05){
+   const desired=Math.atan2(-rvy,-rvx),delta=deg(desired-ship.a)*Math.PI/180;
+   if(Number.isFinite(delta))ship.a+=clamp(delta,-4*DT,4*DT);
+  }
+ }else{
+  if(turn)ship.a+=turn*rate*DT;
+  if(pointer){const a=Math.atan2(pointer.y,pointer.x),delta=deg(a-ship.a)*Math.PI/180;if(Number.isFinite(delta))ship.a+=clamp(delta,-4*DT,4*DT);}
+ }
+ if(pointer&&!retro){
+  const a=Math.atan2(pointer.y,pointer.x),delta=deg(a-ship.a)*Math.PI/180;
+  if(Math.abs(delta)<.18){ax=Math.cos(ship.a)*available;ay=Math.sin(ship.a)*available;}
+ }else if(fire){
+  ax=Math.cos(ship.a)*available*fire;ay=Math.sin(ship.a)*available*fire;
+ }else if(assist){
+  const p=pos.find(p=>p.b.id===target);
+  // v2.2: アシストの利用範囲を厳格化（発動 ring*3.0 / 継続上限 ring*4.0）
+  if(!p||!p.b.ring||relativeTo(ship,p).r>p.b.ring*ASSIST_KEEP_RATIO||ship.fuel<=0){assist=false;assistCache=null;assistStep=0;}
+  else{
+   // サンプル＆ホールド: rcs レベルに応じた間隔でのみ誘導加速度を再計算し、間は前回推力ベクトルを保持
+   const interval=assistTuning().interval;
+   if(!assistCache||assistStep%interval===0){const g=guide(p,available,pos);assistCache=Number.isFinite(g[0])&&Number.isFinite(g[1])?g:null;}
+   assistStep++;
+   if(assistCache){ax=assistCache[0];ay=assistCache[1];if(hypot(ax,ay)>.04)ship.a=Math.atan2(ay,ax);else{ax=0;ay=0;}}
+   else{ax=0;ay=0;}
+  }
+ }
+ if(!Number.isFinite(ax))ax=0;
+ if(!Number.isFinite(ay))ay=0;
+ const scale=Math.min(1,available/(hypot(ax,ay)||1));ax*=scale;ay*=scale;
+ const throttle=hypot(ax,ay)/available,actual=Math.min(throttle,ship.fuel/maxBurn),ratio=throttle?actual/throttle:0;
+ // オーバードライブ中は通常噴射の燃料消費なし（推力のみ1.5倍）
+ if(overdriving){}else{ship.fuel=Math.max(0,ship.fuel-maxBurn*actual);if(ship.fuel<1e-9)ship.fuel=0;}
+ plume=actual*(fire<0?-1:1);
+ // ===== v2.6: オーベルト・バースト 解放フェーズ（ドリフト方式） =====
+ // チャージキーを離した瞬間に判定：25% 以上なら接線方向へバースト、未満ならキャンセル。
+ if(oberth.holding&&!chargeKey){
+  oberth.holding=false;
+  if(oberth.charge>=0.25&&oberthActive){
+   // ---- バースト発動 ----
+   const c=clamp(oberth.charge,0,1);
+   const isFullCharge=c>=0.98;
+   // 天体の大きさ係数・近接度・チャージ量・エンジン強化レベルに応じた瞬間速度（Δv）
+   const bodyFactor=0.70+0.35*Math.log10(Math.max(100,oberthActive.b.mu));
+   const dv=(6+22*Math.pow(c,1.25))*bodyFactor*(0.65+0.85*oberthProx)*(1+0.12*profile.levels.engine);
+   // 接線方向（解放時に表示した緑のガイド矢印の向き）へ加算
+   ship.vx+=oberth.tangentX*dv;
+   ship.vy+=oberth.tangentY*dv;
+   ship.a=Math.atan2(oberth.tangentY,oberth.tangentX);
+   // オーバードライブ（1.6秒：燃料消費0・推力1.5倍）はフルチャージのときのみ付与
+   if(isFullCharge)oberth.overdrive=1.6;
+   // 少量の点火燃料を消費
+   ship.fuel=Math.max(0,ship.fuel-Math.min(ship.fuel,0.18));
+   // クールダウンと演出トリガー
+   oberth.cooldown=1.1;
+   oberth.hitstop=isFullCharge?0.065:0.035;
+   oberth.shake=(isFullCharge?8.0:5.0)+4.0*c;
+   oberth.shockwaves.push({x:ship.x,y:ship.y,r:6,maxR:95+65*c,alpha:1.0});
+   // 既存のスイングバイ記録・称号と統合
+   const burstBody=oberthActive.b;
+   profile.flybys++;
+   profile.flybyIds[burstBody.id]=true;
+   if(['jove','saturn','uranus'].every(k=>profile.flybyIds[k]))unlock('giants');
+   if(dv>=32)unlock('gravity');
+   save();
+   sfx.playBurst();
+   say(`${isFullCharge?'MAX OBERTH BURST! (OVERDRIVE)':'OBERTH BURST!'} Δv +${dv.toFixed(1)} u/s ・ ${burstBody.name}`,3.2);
+   oberth.charge=0;oberth.peakCharge=0;oberth.inWindow=false;oberth.bodyId=null;
+  }else{
+   // ---- 最低閾値（25%）未満のまま離した → キャンセル（何も発動せずチャージ破棄） ----
+   oberth.charge=0;oberth.peakCharge=0;oberth.inWindow=false;oberth.bodyId=null;
+  }
+ }
+ advance(ship,pos,ax*ratio,ay*ratio);time+=DT;
+ if(!Number.isFinite(ship.x)||!Number.isFinite(ship.y)||!Number.isFinite(ship.vx)||!Number.isFinite(ship.vy)){
+  ship.vx=0;ship.vy=0;ship.a=0;
+  finish('航行状態が異常になりました。積荷を失い、テラから再出発します。');
+  return;
+ }
+ // ===== v2.6: 太陽からの距離に応じた温度ダメージ（機体耐久） =====
+ // HEAT_RADIUS = 115 u（約 0.44 AU、マーキュリー軌道の少し内側）。
+ // 恒星ソルをバーストでかすめながら、熱で機体を傷めずに帰還する緊張感を生む。
+ const solarDist=hypot(ship.x,ship.y);
+ const heatRatio=solarDist<HEAT_RADIUS?clamp((HEAT_RADIUS-solarDist)/(HEAT_RADIUS-byId.sol.R),0,1):0;
+ if(heatRatio>0){
+  const heatDps=2.0+36.0*Math.pow(heatRatio,2.2);
+  ship.hull=Math.max(0,ship.hull-heatDps*DT);
+  if(ship.hull<=0){
+   sfx.playCrash(8);
+   finish('太陽の輻射熱で機体が融解・大破しました。積荷をすべて失い、テラから再出発します。');
+   return;
+  }
+ }
+ const frame=ephem(time),hit=collision(pos.x,pos.y,ship,pos,frame);
+ // v2.5: 衝突の分岐。恒星ソルだけが即死（強制帰還）。それ以外の天体では弾き返されて航行を続ける。
+ if(hit){
+  if(hit.id==='sol'){
+   finish('ソルに突入し機体が融解。積荷を失い、テラから再出発します。');
+   return;
+  }
+  bounceOffBody(hit,frame);
+  return;
+ }
+ if(hypot(ship.x,ship.y)>LIMIT){finish('救助圏の外へ離脱。積荷を失い、テラから再出発します。');return;}
+ swing(pos,frame,actual>1e-6);
+ profile.far=Math.max(profile.far,hypot(ship.x,ship.y)/AU);completion();
+ ready=frame.find(p=>safe(ship,p))||null;
+ if(time-lastTrail>.11){trail.push({x:ship.x,y:ship.y,boost:oberth.overdrive>0});if(trail.length>100)trail.shift();lastTrail=time;}
+}
+// ===== v2.5: レトロRPG風 積荷ロスト＆緊急離脱バウンス =====
+// v2.6: 太陽熱ダメージの圏。マーキュリー軌道（100.62 u）のすぐ内側から熱負荷が始まる。
+const HEAT_RADIUS=115;
+// 太陽から遠いほど積荷ロスト率が上がる（外惑星圏ほど危険）。
+const cargoLossRate=solarAU=>clamp(0.20+0.14*Math.log2(Math.max(0.5,solarAU)),0.15,0.90);
+// 抽選用の配列シャッフル（Fisher-Yates）
+function shuffleBag(bag){
+ for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=bag[i];bag[i]=bag[j];bag[j]=t;}
+ return bag;
+}
+function bounceOffBody(hit,frame){
+ const hp=frame.find(p=>p.b.id===hit.id)||{x:ship.x,y:ship.y,vx:0,vy:0};
+ // 天体中心から探査機への単位法線（距離0なら機首と逆向きで代替）
+ const dx=ship.x-hp.x,dy=ship.y-hp.y,dist=hypot(dx,dy);
+ const nx=dist>1e-6?dx/dist:-Math.cos(ship.a), ny=dist>1e-6?dy/dist:-Math.sin(ship.a);
+ // めり込み解除（表面の外側へ押し出す）
+ ship.x=hp.x+nx*(hit.R+2.5);
+ ship.y=hp.y+ny*(hit.R+2.5);
+ // 天体基準の速度反射＋最低離脱速度 14 u/s を保証、接線成分は 70% 保持
+ const rvx=ship.vx-hp.vx,rvy=ship.vy-hp.vy;
+ const vn=rvx*nx+rvy*ny;
+ const vtx=rvx-vn*nx,vty=rvy-vn*ny;
+ const bounceVn=Math.max(14.0,Math.abs(vn)*0.55);
+ ship.vx=hp.vx+nx*bounceVn+vtx*0.70;
+ ship.vy=hp.vy+ny*bounceVn+vty*0.70;
+ // 状態リセット（アシスト解除・オーベルト状態リセット・軽微な燃料漏洩・時間加速解除）
+ assist=false;assistCache=null;assistStep=0;
+ oberth.charge=0;oberth.peakCharge=0;oberth.inWindow=false;oberth.cooldown=1.0;oberth.holding=false;
+ ship.fuel=Math.max(0,ship.fuel-Math.min(ship.fuel,0.25));
+ warp=1;
+ // ===== v2.6: 天体衝突時の衝撃ダメージ（機体耐久） =====
+ // 衝突法線速度の絶対値 impactSpeed に応じて 6〜85 の耐久ダメージを与える。
+ const impactSpeed=Math.abs(vn);
+ const impactDmg=Math.round(clamp(4+impactSpeed*1.45,6,85));
+ ship.hull=Math.max(0,ship.hull-impactDmg);
+ floatingTexts.push({text:`-${impactDmg} 機体損傷！`,color:'#FF9F43',x:null,dy:0,life:0});
+ if(ship.hull<=0){
+  // 耐久が 0 になったら積荷ロスト処理やバウンス続行をスキップし、即座に大破帰還させる
+  sfx.playCrash(8);
+  finish(`${hit.name}への衝突衝撃で機体が大破しました。積荷をすべて失い、テラから再出発します。`);
+  return;
+ }
+ // 太陽からの距離で積荷ロスト率を決める
+ const solarAU=hypot(ship.x,ship.y)/AU;
+ const lossRate=cargoLossRate(solarAU);
+ // 積荷を1個ずつの配列に展開して抽選
+ const bag=[];
+ for(const g of goods){const n=profile.cargo[g.id]||0;for(let i=0;i<n;i++)bag.push(g.id);}
+ let lostTotal=0;
+ const lostByGood={};
+ if(bag.length>0){
+  lostTotal=Math.min(bag.length,Math.max(1,Math.round(bag.length*lossRate)));
+  shuffleBag(bag);
+  for(const id of bag.slice(0,lostTotal)){
+   profile.cargo[id]=(profile.cargo[id]||0)-1;
+   if(!profile.cargo[id])delete profile.cargo[id];
+   lostByGood[id]=(lostByGood[id]||0)+1;
+  }
+  for(const [id,count] of Object.entries(lostByGood)){
+   const g=goodsById[id];
+   floatingTexts.push({text:`- ${g?g.name:id} ×${count} 喪失！`,color:'#FF7F89',x:null,dy:0,life:0});
+  }
+  say(`${hit.name}に激突！ 積荷の約${Math.round(lossRate*100)}%（計${lostTotal}個）を喪失！`,5.5);
+ }else{
+  // 空荷なら代わりに燃料が漏れる
+  ship.fuel=Math.max(0,ship.fuel-Math.min(ship.fuel,0.5));
+  floatingTexts.push({text:'船体衝撃！ 燃料漏洩',color:'#F2BE68',x:null,dy:0,life:0});
+  say(`${hit.name}に激突！ 緊急離脱スラスタで弾き返されました。`,4.5);
+ }
+ // 貨物コンテナ散乱パーティクル
+ const count=Math.min(26,8+lostTotal*2);
+ for(let i=0;i<count;i++){
+  const a=Math.random()*TAU,spd=2+Math.random()*7;
+  debrisParticles.push({x:ship.x,y:ship.y,vx:ship.vx+Math.cos(a)*spd,vy:ship.vy+Math.sin(a)*spd,angle:Math.random()*TAU,spin:(Math.random()-0.5)*10,size:3+Math.random()*2.5,alpha:1.0,color:i%2?'#F2BE68':'#FF7F89'});
+ }
+ // 衝撃フラッシュ＆シェイク＆ヒットストップ
+ oberth.shake=11.0;oberth.hitstop=0.075;impactFlash=1.0;
+ // 音響
+ sfx.playCrash(lostTotal);
+ save();
+}
+function resetPlan(){launchAngle=0;launchSpeed=12;launchAim=null;solution=null;orbitPlanCache=null;}
+function launchState(angle,speed,aim=null){
+ const p=ephem(time).find(p=>p.b.id===port),a=angle*Math.PI/180,d=aim??a;
+ return {x:p.x+Math.cos(d)*p.b.ring,y:p.y+Math.sin(d)*p.b.ring,vx:p.vx+speed*Math.cos(a),vy:p.vy+speed*Math.sin(a),a};
+}
+function recommend(dest){
+ if(dest===port)return null;
+ const key=`${port}:${dest}:${time}`;
+ if(orbitPlanCache?.key===key)return orbitPlanCache.value;
+ const nowPos=ephem(time);
+ const src=nowPos.find(p=>p.b.id===port);
+ const destBody=byId[dest];
+ const portBody=byId[port];
+ const sameSystem=destBody.parent&&(port===destBody.parent||portBody.parent===destBody.parent);
+ const planBody=destBody.parent&&!sameSystem?byId[destBody.parent]:destBody;
+ let best=null;
+ const planNow=nowPos.find(p=>p.b===planBody);
+ const sep=hypot(src.x-planNow.x,src.y-planNow.y);
+ const center=clamp(sep/20,4,180);
+ const factors=[.8,1.1,1.5,2.0];
+ // 遠方目標では粗い時間刻みで探索負荷を抑制する
+ const sd=Math.max(SEARCH_DT,Math.min(1/40,sep/12000));
+ for(const factor of factors){
+  const elapsed=clamp(center*factor,4,320),steps=Math.round(elapsed/sd);
+  const history=Array.from({length:steps+1},(_,i)=>ephem(time+i*sd));
+  const end=history[steps].find(p=>p.b===planBody);
+  const bearing=Math.atan2(src.y-end.y,src.x-end.x);
+  const offsets=planBody.fly?[-1.2,-.6,0,.6,1.2]:[0];
+  for(const offset of offsets){
+   const d=bearing+offset;
+   const arrival=planBody===destBody
+    ?(planBody.ring?planBody.ring*2.65:planBody.fly?planBody.fly*.46:20)
+    :destBody.r;
+   const goal=[end.x+arrival*Math.cos(d),end.y+arrival*Math.sin(d)];
+   const launchRad=Math.atan2(goal[1]-src.y,goal[0]-src.x);
+   const ox=src.x+src.b.ring*Math.cos(launchRad),oy=src.y+src.b.ring*Math.sin(launchRad);
+   let vx=(goal[0]-ox)/elapsed,vy=(goal[1]-oy)/elapsed;
+   function trial(vx,vy,check=false){
+    let s={x:ox,y:oy,vx,vy};
+    for(let i=0;i<steps;i++){
+     const x=s.x,y=s.y;
+     advance(s,history[i],0,0,sd);
+     if(check&&collision(x,y,s,history[i],history[i+1]))return null;
+    }
+    return s;
+   }
+   for(let i=0;i<6;i++){
+    const s=trial(vx,vy),ex=goal[0]-s.x,ey=goal[1]-s.y;
+    if(hypot(ex,ey)<.22)break;
+    const j=trial(vx+.18,vy),k=trial(vx,vy+.18),a=(j.x-s.x)/.18,c=(j.y-s.y)/.18,bx=(k.x-s.x)/.18,dy=(k.y-s.y)/.18,det=a*dy-bx*c;
+    if(Math.abs(det)<.001)break;
+    vx+=clamp((dy*ex-bx*ey)/det,-24,24);vy+=clamp((a*ey-c*ex)/det,-24,24);
+   }
+   const result=trial(vx,vy,true),v=hypot(vx-src.vx,vy-src.vy);
+   if(!result||v>90||v<.5||hypot(goal[0]-result.x,goal[1]-result.y)>2)continue;
+   const rel=relativeTo(result,end);let score=rel.v+v*.19+elapsed*.12,gain=0;
+   if(planBody.fly){
+    let e=null,s={x:ox,y:oy,vx,vy},pos=history[0];
+    for(let i=1;i<=steps+600;i++){
+     const original={...s};
+     advance(s,pos,0,0,sd);
+     const next=history[i]||ephem(time+i*sd);
+     if(collision(original.x,original.y,s,pos,next))break;
+     const p=pos.find(a=>a.b===planBody),q=next.find(a=>a.b===planBody);
+     if(p&&q)e=checkSwing(e,original,s,p,q,false,(enter,exit)=>gain=exit/enter);
+     if(gain)break;
+     pos=next;
+    }
+    if(!gain)continue;
+    score=-gain*100+elapsed*.25;
+   }
+   if(!best||score<best.score)best={angle:deg(Math.atan2(vy-src.vy,vx-src.vx)),v,dir:launchRad,seconds:elapsed,score,gain};
+  }
+ }
+ orbitPlanCache={key,value:best};return best;
+}
+function predict(){
+ if(!flight)return [];
+ const s={...ship};
+ let pos=ephem(time),points=[[s.x,s.y]];
+ const steps=Math.round(horizon()/DT);
+ // v2.4: 近点（ペリアプシス）検出用の天体ごとの状態
+ const track=new Map();
+ for(const p of pos){
+  const zone=oberthRadius(p.b);
+  if(zone>0)track.set(p.b.id,{zone,prev:Infinity,decreasing:false,marked:false,best:0});
+ }
+ for(let i=1;i<=steps;i++){
+  const x=s.x,y=s.y;
+  advance(s,pos);
+  const end=ephem(time+i*DT),hit=collision(x,y,s,pos,end);
+  if(hit){points.push([s.x,s.y,true]);break;}
+  // 有効圏内での距離推移を監視し、減少→増加に転じた点を近点として記録
+  for(const p of end){
+   const st=track.get(p.b.id);
+   if(!st)continue;
+   const r=hypot(s.x-p.x,s.y-p.y);
+   if(r<st.zone){
+    const prox=clamp((st.zone-r)/Math.max(1,st.zone-p.b.R*1.15),0,1);
+    if(r<st.prev){st.decreasing=true;st.best=prox;st.marked=false;}
+    else if(st.decreasing&&!st.marked){
+     // 近点通過：この点に ◇ マーカーのフラグを付与する
+     st.marked=true;st.decreasing=false;
+     const mark=[s.x,s.y];mark.periapsis=true;mark.proximity=st.best;
+     points.push(mark);
+    }
+   }else{st.decreasing=false;st.marked=false;st.best=0;}
+   st.prev=r;
+  }
+  if(i%45===0)points.push([s.x,s.y]);
+  if(hypot(s.x,s.y)>LIMIT)break;
+  pos=end;
+ }
+ return points;
+}
+function orbitRadiusOf(id){const b=byId[id];return b?.parent?byId[b.parent].r:(b?.r||0);}
+function sellPrice(g,atPort){
+ if(atPort==='terra')return g.baseSell;
+ if(atPort===g.port)return Math.round(g.buy*.8);
+ const diff=Math.abs(orbitRadiusOf(atPort)-orbitRadiusOf(g.port));
+ return Math.round(g.baseSell*clamp(1+diff/2600,1,1.6));
+}
+function upgradeCost(u,lv){return Math.round(u.start*(1+lv*.65+lv*lv*.25)/10)*10;}
+// v2.1: 距離への依存を緩和し、実距離スケールでも購入可能な価格帯に調整
+const customChartPrices={
+ mercury:18750, venus:5625, terra:3750, luna:4500, mars:5250,
+ jove:11250, io:12750, europa:12375, ganymede:12000, callisto:11625,
+ saturn:18750, enceladus:19500, titan:19125,
+ uranus:26250, ice:30000
+};
+function chartCost(b){
+ return customChartPrices[b.id] ?? 1000;
+}
+const stars=Array.from({length:180},(_,i)=>[(Math.sin(i*131.23)*1e5%1+1)%1,(Math.sin(i*72.17+1)*1e5%1+1)%1,i%9===0?1.5:.65,i%7===0?.75:.32]);
+function surface(el){const w=el.clientWidth,h=el.clientHeight,d=Math.min(2.5,(devicePixelRatio||1)*(el.getBoundingClientRect().width/(w||1)));if(!w||!h)return null;if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d);}const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return {c,w,h};}
+function circle(c,x,y,r){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);}
+function arrow(c,x,y,dx,dy,color,tip=7){const len=hypot(dx,dy);if(len<1)return;const a=Math.atan2(dy,dx);c.strokeStyle=color;c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.lineTo(x+dx-tip*Math.cos(a-.55),y+dy-tip*Math.sin(a-.55));c.moveTo(x+dx,y+dy);c.lineTo(x+dx-tip*Math.cos(a+.55),y+dy-tip*Math.sin(a+.55));c.stroke();}
+// v2.2: 前方視野（内部判定のみ。扇形/枠線などのUIは描かない）
+const SENSOR_RANGE=950, SENSOR_ANGLE=40, TARGET_HIT_PX=28;
+let targetBoxes=[];
+function sensorContacts(pos,X,Y,w,h,z){ const out=[];
+ for(const p of pos){
+  const b=p.b;
+  if(b.id==='sol')continue;
+  const dx=p.x-ship.x,dy=p.y-ship.y,r=hypot(dx,dy);
+  if(r>SENSOR_RANGE)continue;
+  if(Math.abs(deg(Math.atan2(dy,dx)-ship.a))>SENSOR_ANGLE)continue;
+  const x=X(p.x),y=Y(p.y);
+  if(x<14||x>w-14||y<14||y>h-14)continue;
+  // v2.5: ターゲットボックスの大きさもダイナミックカメラの実効ズームに合わせる
+  const size=clamp(Math.max(b.R*(z??zoom)*1.7,20),20,72);
+  out.push({id:b.id,name:b.name,x,y,size});
+ }
+ return out;
+}
+function drawTargetBracket(c,x,y,s){
+ const arm=Math.max(5,s*.42);
+ c.strokeStyle='#7fe6ff';c.lineWidth=1.6;
+ c.beginPath();
+ c.moveTo(x-s,y-s+arm);c.lineTo(x-s,y-s);c.lineTo(x-s+arm,y-s);
+ c.moveTo(x+s-arm,y-s);c.lineTo(x+s,y-s);c.lineTo(x+s,y-s+arm);
+ c.moveTo(x+s,y+s-arm);c.lineTo(x+s,y+s);c.lineTo(x+s-arm,y+s);
+ c.moveTo(x-s+arm,y+s);c.lineTo(x-s,y+s);c.lineTo(x-s,y+s-arm);
+ c.stroke();
+}
+function selectSensorTarget(id){
+ if(!flight||paused||!byId[id]||id==='sol')return;
+ target=id;assist=false;assistCache=null;assistStep=0;
+ save();updateHUD();draw();
+}
+function draw(){
+ const surf=surface($('space'));if(!surf)return;
+ const {c,w,h}=surf;
+ const mx=w/2,my=h/2; // 画面の中央（HUD・ビネット・画面外矢印用）
+ const pos=ephem(time);
+ // ===== v2.4: オーベルト・バースト演出（実時間ベース） =====
+ const nowMs=performance.now();
+ const realDt=clamp((nowMs-(drawStamp||nowMs))/1000,0,.1);drawStamp=nowMs;
+ // ===== v2.5: 速度連動ダイナミックカメラ =====
+ // 進行方向へ注視点を先行させ、高速時とオーバードライブ時はズームをわずかに引く
+ const spd=hypot(ship.vx,ship.vy);
+ const leadFactor=clamp((spd-8)/55,0,1);
+ const tx=spd>0.1?(ship.vx/spd)*(w*0.13)*leadFactor:0;
+ const ty=spd>0.1?(ship.vy/spd)*(h*0.13)*leadFactor:0;
+ const lerp=Math.min(1,5.5*realDt);
+ camLead.x+=(tx-camLead.x)*lerp;
+ camLead.y+=(ty-camLead.y)*lerp;
+ const targetZScale=oberth.overdrive>0?0.86:(1.0-0.10*leadFactor);
+ camLead.zoomScale+=(targetZScale-camLead.zoomScale)*lerp;
+ const effZoom=zoom*camLead.zoomScale;
+ const sx=mx-camLead.x, sy=my-camLead.y;     // 探査機の画面描画中心
+ const cx=sx, cy=sy;                          // 以降の描画コードは探査機中心基準
+ const X=x=>sx+(x-ship.x)*effZoom, Y=y=>sy+(y-ship.y)*effZoom;
+ // 画面シェイク：±oberth.shake px のランダム微振動。実時間で減衰。
+ if(oberth.shake>0)oberth.shake=Math.max(0,oberth.shake-22*realDt);
+ const shx=oberth.shake>0?(Math.random()*2-1)*oberth.shake:0;
+ const shy=oberth.shake>0?(Math.random()*2-1)*oberth.shake:0;
+ // 衝撃波リングの更新（拡大＆フェード）
+ if(oberth.shockwaves.length){
+  for(const sw of oberth.shockwaves){sw.r+=260*realDt;sw.alpha-=1.8*realDt;}
+  for(let i=oberth.shockwaves.length-1;i>=0;i--)if(oberth.shockwaves[i].alpha<=0||oberth.shockwaves[i].r>oberth.shockwaves[i].maxR+40)oberth.shockwaves.splice(i,1);
+ }
+ c.save();c.translate(shx,shy);
+ c.fillStyle='#080f1e';c.fillRect(-20,-20,w+40,h+40);
+ for(const [x,y,r,a] of stars){c.globalAlpha=a;c.fillStyle='#afc9f5';circle(c,x*w,y*h,r);c.fill();}
+ c.globalAlpha=1;
+ for(const b of bodies){
+  if(!b.parent&&b.r){c.lineWidth=1;c.strokeStyle='#27364c';circle(c,X(0),Y(0),b.r*effZoom);c.stroke();}
+ }
+ const moonOrbitAlpha=clamp((effZoom-.18)/.35,0,1);
+ if(moonOrbitAlpha>0.01){
+  c.globalAlpha=moonOrbitAlpha;c.strokeStyle='#2d4559';c.lineWidth=.8;
+  for(const b of bodies){
+   if(!b.parent)continue;
+   const par=pos.find(p=>p.b.id===b.parent);if(!par)continue;
+   circle(c,X(par.x),Y(par.y),b.r*effZoom);c.stroke();
+  }
+  c.globalAlpha=1;
+ }
+ // v2.4: 航跡。オーバードライブ（バースト直後）区間は太く輝くゴールドで描画する
+ if(trail.length){
+  c.strokeStyle='#6584a37d';c.lineWidth=1;c.beginPath();
+  let started=false;
+  for(const t of trail){
+   if(t.boost)continue;
+   const px=X(t.x),py=Y(t.y);
+   if(!started){c.moveTo(px,py);started=true;}else c.lineTo(px,py);
+  }
+  if(started)c.stroke();
+  // ブースト区間を個別にゴールドで上書き
+  c.save();
+  c.strokeStyle='#FFD66B';c.lineWidth=3;c.lineCap='round';
+  c.shadowColor='#FFD66B';c.shadowBlur=9;
+  c.beginPath();
+  let boosted=false;
+  for(let i=0;i<trail.length;i++){
+   const t=trail[i];
+   if(!t.boost){boosted=false;continue;}
+   const px=X(t.x),py=Y(t.y);
+   if(!boosted&&i>0){const q=trail[i-1];c.moveTo(X(q.x),Y(q.y));c.lineTo(px,py);}
+   else if(!boosted){c.moveTo(px,py);}
+   else{c.lineTo(px,py);}
+   boosted=true;
+  }
+  c.stroke();c.restore();
+ }
+ const moonLabelAlpha=clamp((effZoom-.32)/.4,0,1);
+ for(const p of pos){
+  const b=p.b,x=X(p.x),y=Y(p.y);
+  if(b.hasRings){
+   c.save();c.translate(x,y);c.rotate(-.4);
+   c.strokeStyle='#d9c38b';c.globalAlpha=.75;c.lineWidth=Math.max(1,b.R*effZoom*.22);
+   c.beginPath();c.ellipse(0,0,b.R*effZoom*2.0,b.R*effZoom*.72,0,0,TAU);c.stroke();
+   c.globalAlpha=.45;c.lineWidth=Math.max(.6,b.R*effZoom*.12);
+   c.beginPath();c.ellipse(0,0,b.R*effZoom*2.35,b.R*effZoom*.86,0,0,TAU);c.stroke();
+   c.restore();c.globalAlpha=1;
+  }
+  if(b.ring){
+   circle(c,x,y,b.ring*effZoom);
+   // v2.3: 安全軌道帯の幅を safe() の高度許容と一致させる
+   c.lineWidth=Math.max(1,safeBandWidth(b)*2*effZoom);
+   c.strokeStyle=b.id===target?'#75e7a44b':'#6ac9982b';c.stroke();
+   c.lineWidth=1;c.strokeStyle='#80e7ae9e';c.stroke();
+  }
+  if(b.fly){
+   circle(c,x,y,b.fly*effZoom);c.setLineDash([4,5]);c.lineWidth=1;c.strokeStyle='#e6b47d70';c.stroke();c.setLineDash([]);
+  }
+  const g=c.createRadialGradient(x-b.R*effZoom*.28,y-b.R*effZoom*.3,0,x,y,b.R*effZoom*1.05);
+  g.addColorStop(0,b.color);g.addColorStop(.68,b.color);g.addColorStop(1,'#28354b');
+  c.fillStyle=g;circle(c,x,y,Math.max(2.4,b.R*effZoom));c.fill();
+  if(b===byId[target]){circle(c,x,y,Math.max(6,b.R*effZoom+3));c.strokeStyle='#91dcff';c.lineWidth=1.1;c.stroke();}
+  if(b.parent){
+   if(moonLabelAlpha>0.01){
+    c.globalAlpha=moonLabelAlpha;c.fillStyle=b.color;c.font='10px system-ui';c.textAlign='left';
+    c.fillText(b.name,x+Math.max(4,b.R*effZoom)+4,y-4);c.globalAlpha=1;
+   }
+  }else{
+   c.fillStyle=b.color;c.font='12px system-ui';c.textAlign='left';
+   c.fillText(b.name,x+Math.max(6,b.R*effZoom)+5,y-5);
+  }
+  if(b.fly){const scalar=Math.min(1.5,28/(hypot(p.vx,p.vy)||1));arrow(c,x,y,p.vx*scalar,p.vy*scalar,'#ffcf90');}
+ }
+ if(prediction.length>1){
+  c.beginPath();
+  let first=true;
+  for(let i=1;i<prediction.length;i++){
+   const [x,y,hit]=prediction[i];
+   if(hit){continue;}
+   if(first){c.moveTo(X(x),Y(y));first=false;}else c.lineTo(X(x),Y(y));
+  }
+  if(!first){c.strokeStyle='#8bddff';c.lineWidth=1;c.globalAlpha=.62;c.stroke();c.globalAlpha=1;}
+  for(let i=1;i<prediction.length;i++){
+   const pt=prediction[i],[x,y,hit]=pt;
+   if(pt.periapsis){
+    // v2.4: 近点マーカー（◇）。接近率が高いほど大きく、シアン→琥珀へ色が変わる。
+    const prox=clamp(pt.proximity||0,0,1),size=4+4*prox,px=X(x),py=Y(y);
+    c.save();c.translate(px,py);c.rotate(Math.PI/4);
+    c.strokeStyle=mixHex('#65D9FF','#F2BE68',prox);c.lineWidth=1.6;
+    c.shadowColor=c.strokeStyle;c.shadowBlur=6;
+    c.strokeRect(-size/2,-size/2,size,size);
+    c.restore();
+   }else{
+    c.fillStyle=hit?'#ff9b9f':'#8bddff';circle(c,X(x),Y(y),hit?4:1.35);c.fill();
+   }
+  }
+ }
+ if(flight&&vectors){
+  const p=pos.find(p=>p.b.id===target),vx=ship.vx-(relative&&p?p.vx:0),vy=ship.vy-(relative&&p?p.vy:0),[gx,gy]=gravity(ship.x,ship.y,pos),s=Math.min(3,112/(hypot(vx,vy)||1)),k=Math.min(8,83/(hypot(gx,gy)||1));
+  arrow(c,cx,cy,vx*s,vy*s,'#83f4be');arrow(c,cx,cy,gx*k,gy*k,'#ff969b');
+ }
+ // ===== v2.4: 溜めの緊張感 — 画面端の琥珀色ビネット =====
+ if(oberth.charge>0.05){
+  const va=clamp(oberth.charge*0.28,0,.28);
+  const vg=c.createRadialGradient(mx,my,Math.min(w,h)*0.22,mx,my,Math.max(w,h)*0.78);
+  vg.addColorStop(0,'rgba(242,190,104,0)');
+  vg.addColorStop(.62,'rgba(242,190,104,'+(va*0.35).toFixed(3)+')');
+  vg.addColorStop(1,'rgba(242,190,104,'+va.toFixed(3)+')');
+  c.fillStyle=vg;c.fillRect(0,0,w,h);
+ }
+ // ===== v2.6: 太陽熱警告ビネット（画面端が赤オレンジに焦げる） =====
+ if(flight){
+  const sd=hypot(ship.x,ship.y);
+  if(sd<HEAT_RADIUS){
+   const hr=clamp((HEAT_RADIUS-sd)/(HEAT_RADIUS-byId.sol.R),0,1);
+   const hb=0.06+0.34*Math.pow(hr,1.6);
+   const hg=c.createRadialGradient(mx,my,Math.min(w,h)*0.24,mx,my,Math.max(w,h)*0.76);
+   hg.addColorStop(0,'rgba(255,85,45,0)');
+   hg.addColorStop(.60,'rgba(255,85,45,'+(hb*0.38).toFixed(3)+')');
+   hg.addColorStop(1,'rgba(255,85,45,'+hb.toFixed(3)+')');
+   c.fillStyle=hg;c.fillRect(0,0,w,h);
+  }
+ }
+ c.save();c.translate(cx,cy);c.rotate(flight?ship.a:launchAngle*Math.PI/180);
+ if(Math.abs(plume)>.01){c.fillStyle='#ffb66d';const sign=Math.sign(plume);c.beginPath();c.moveTo(-7*sign,-4);c.lineTo((-10-17*Math.abs(plume))*sign,0);c.lineTo(-7*sign,4);c.fill();}
+ c.fillStyle='#f5fcff';c.strokeStyle='#5692b3';c.lineWidth=1;c.beginPath();c.moveTo(11,0);c.lineTo(-7,-6);c.lineTo(-4,0);c.lineTo(-7,6);c.closePath();c.fill();c.stroke();c.restore();
+ // ===== v2.4: 溜めのプラズマ・オーラ（チャージ量でシアン→琥珀→白熱） =====
+ if(oberth.charge>0.05){
+  const ch=clamp(oberth.charge,0,1);
+  const color=ch<0.6?'#65D9FF':ch<0.9?'#F2BE68':'#FFFFFF';
+  const pulse=0.5+0.5*Math.sin(performance.now()/1000*(ch>=0.9?14:6));
+  const baseR=15+34*ch;
+  // 外周の淡いグロー
+  const ag=c.createRadialGradient(cx,cy,baseR*0.35,cx,cy,baseR*(1.55+0.25*pulse));
+  ag.addColorStop(0,'rgba(255,255,255,0)');
+  ag.addColorStop(.55,color+ (ch>=0.9?'55':'44'));
+  ag.addColorStop(1,'rgba(0,0,0,0)');
+  c.save();
+  c.globalAlpha=0.75;
+  c.fillStyle=ag;c.beginPath();c.arc(cx,cy,baseR*(1.6+0.25*pulse),0,TAU);c.fill();
+  // エネルギーリング（二重）
+  c.globalAlpha=0.55+0.4*pulse;
+  c.strokeStyle=color;c.lineWidth=Math.max(1.2,2.2*ch);
+  c.shadowColor=color;c.shadowBlur=10+10*ch;
+  c.beginPath();c.arc(cx,cy,baseR,0,TAU);c.stroke();
+  c.globalAlpha=0.35;
+  c.lineWidth=1;
+  c.beginPath();c.arc(cx,cy,baseR*(0.68+0.12*pulse),0,TAU);c.stroke();
+  // 放射状のスパーク
+  const rot=performance.now()/1000*(1.6+3*ch);
+  c.globalAlpha=0.5;
+  for(let i=0;i<6;i++){
+   const a=rot+i*TAU/6,rr=baseR*(1.02+0.18*Math.sin(rot*2+i));
+   c.beginPath();c.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);
+   c.lineTo(cx+Math.cos(a)*rr*(1.30+0.25*ch),cy+Math.sin(a)*rr*(1.30+0.25*ch));c.stroke();
+  }
+  c.restore();
+ }
+ // ===== v2.4: 点火タイミングの収束照準リング（白い二重リング） =====
+ if(oberth.inWindow){
+  const t=performance.now()/1000;
+  const conv=1+0.10*Math.sin(t*14);
+  c.save();
+  c.strokeStyle='#FFFFFF';c.shadowColor='#FFFFFF';c.shadowBlur=12;
+  c.globalAlpha=0.92;c.lineWidth=1.8;
+  c.beginPath();c.arc(cx,cy,26*conv,0,TAU);c.stroke();
+  c.globalAlpha=0.55;c.lineWidth=1.2;
+  c.beginPath();c.arc(cx,cy,34/conv,0,TAU);c.stroke();
+  // 収束する4本のティック
+  c.globalAlpha=0.8;
+  for(let i=0;i<4;i++){
+   const a=t*1.4+i*TAU/4,ri=44*(0.55+0.45*Math.abs(Math.sin(t*6+i)));
+   c.beginPath();
+   c.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);
+   c.lineTo(cx+Math.cos(a)*(ri-9),cy+Math.sin(a)*(ri-9));
+   c.stroke();
+  }
+  c.restore();
+ }
+ // ===== v2.6: 接線バーストのガイド矢印（ドリフト方式） =====
+ // チャージ中（25%以上）は、キーを離した瞬間に飛ぶ接線方向へ明るい矢印を描画する。
+ // フルチャージ（98%以上）でオーバードライブが付くため、ゴールドに変色して合図する。
+ if(oberth.holding&&oberth.charge>=0.25){
+  const gc=clamp(oberth.charge,0,1),full=gc>=0.98;
+  const len=32+44*gc;
+  const gcol=full?'#FFD66B':'#72E3AF';
+  const t=performance.now()/1000;
+  const pulse=full?0.75+0.25*Math.sin(t*16):0.85+0.15*Math.sin(t*7);
+  c.save();
+  c.globalAlpha=pulse;
+  c.strokeStyle=gcol;c.fillStyle=gcol;
+  c.shadowColor=gcol;c.shadowBlur=full?16:11;
+  c.lineWidth=3.2;c.lineCap='round';
+  const ex=cx+oberth.tangentX*len,ey=cy+oberth.tangentY*len;
+  const tx2=-oberth.tangentY,ty2=oberth.tangentX;
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
+  // 矢じり（進行方向へ向く三角形）
+  const head=8+3*gc;
+  c.beginPath();c.moveTo(ex+oberth.tangentX*head,ey+oberth.tangentY*head);
+  c.lineTo(ex+tx2*head*.62,ey+ty2*head*.62);
+  c.lineTo(ex-tx2*head*.62,ey-ty2*head*.62);
+  c.closePath();c.fill();
+  c.restore();
+ }
+ // ===== v2.4: 解放の衝撃波（シアンとゴールドの二重円） =====
+ for(const sw of oberth.shockwaves){
+  const px=X(sw.x),py=Y(sw.y),a=clamp(sw.alpha,0,1);
+  c.save();
+  c.globalAlpha=a*0.95;c.lineWidth=3.2;c.strokeStyle='#65D9FF';
+  c.shadowColor='#65D9FF';c.shadowBlur=14;
+  c.beginPath();c.arc(px,py,sw.r,0,TAU);c.stroke();
+  c.globalAlpha=a*0.7;c.lineWidth=1.8;c.strokeStyle='#FFD66B';
+  c.shadowColor='#FFD66B';c.shadowBlur=10;
+  c.beginPath();c.arc(px,py,sw.r*0.72,0,TAU);c.stroke();
+  c.restore();
+ }
+ // ===== v2.4: ヒットストップ中の白い閃光 =====
+ if(oberth.hitstop>0){
+  const f=clamp(oberth.hitstop/0.055,0,1);
+  c.save();
+  const fg=c.createRadialGradient(cx,cy,0,cx,cy,72+58*(1-f));
+  fg.addColorStop(0,'rgba(255,255,255,'+(0.92*f).toFixed(3)+')');
+  fg.addColorStop(.5,'rgba(255,249,220,'+(0.5*f).toFixed(3)+')');
+  fg.addColorStop(1,'rgba(255,214,107,0)');
+  c.fillStyle=fg;c.beginPath();c.arc(cx,cy,72+58*(1-f),0,TAU);c.fill();
+  c.restore();
+ }
+ // ===== v2.4: オーバードライブ中の機体後方グロー =====
+ if(oberth.overdrive>0){
+  const og=c.createRadialGradient(cx,cy,2,cx,cy,42);
+  og.addColorStop(0,'rgba(255,214,107,.42)');
+  og.addColorStop(.55,'rgba(242,190,104,.16)');
+  og.addColorStop(1,'rgba(242,190,104,0)');
+  c.fillStyle=og;c.beginPath();c.arc(cx,cy,42,0,TAU);c.fill();
+ }
+ if(flight&&target){
+  const t=pos.find(p=>p.b.id===target),x=X(t.x),y=Y(t.y);
+  if(x<15||x>w-15||y<36||y>h-25){
+   const dx=x-mx,dy=y-my,k=Math.min((mx-35)/(Math.abs(dx)||1),(my-54)/(Math.abs(dy)||1)),xx=mx+dx*k,yy=my+dy*k,a=Math.atan2(dy,dx);
+   arrow(c,xx-16*Math.cos(a),yy-16*Math.sin(a),16*Math.cos(a),16*Math.sin(a),'#85dfff');
+   c.fillStyle='#b5eaff';c.textAlign='center';c.fillText(`${t.b.name} · ${(relativeTo(ship,t).r/AU).toFixed(2)} AU`,clamp(xx,63,w-63),yy+16);
+  }
+ }
+ // v2.2: 前方視野（センサーコーン）内の天体にターゲットボックス [ ] を表示。
+ // 視野の扇形自体は描画しない（内部判定のみ）。
+ targetBoxes.length=0;
+ if(flight&&!paused&&!target){
+  c.textAlign='left';
+  for(const hit of sensorContacts(pos,X,Y,w,h,effZoom)){
+   targetBoxes.push(hit);
+   drawTargetBracket(c,hit.x,hit.y,hit.size);
+   c.font='11px system-ui';
+   c.fillStyle='#c8f4ff';
+   c.textAlign='center';
+   c.fillText(profile.charts[hit.id]===true?hit.name:'[ ??? ]',hit.x,hit.y+hit.size+15);
+   c.textAlign='left';
+  }
+ }
+ // ===== v2.5: 貨物コンテナ散乱パーティクル（小さな回転矩形として描画） =====
+ if(debrisParticles.length){
+  for(const d of debrisParticles){
+   d.x+=d.vx*realDt;d.y+=d.vy*realDt;d.vx*=1-0.9*realDt;d.vy*=1-0.9*realDt;
+   d.angle+=d.spin*realDt;d.alpha-=0.62*realDt;
+  }
+  for(let i=debrisParticles.length-1;i>=0;i--)if(debrisParticles[i].alpha<=0)debrisParticles.splice(i,1);
+  for(const d of debrisParticles){
+   c.save();
+   c.globalAlpha=clamp(d.alpha,0,1);
+   c.translate(X(d.x),Y(d.y));c.rotate(d.angle);
+   c.fillStyle=d.color;c.fillRect(-d.size/2,-d.size*.4,d.size,d.size*.8);
+   c.strokeStyle='#0b1220';c.lineWidth=.8;c.strokeRect(-d.size/2,-d.size*.4,d.size,d.size*.8);
+   c.restore();
+  }
+  c.globalAlpha=1;
+ }
+ // ===== v2.5: レトロRPG風フローティングテキスト（黒縁取り・上昇・フェード） =====
+ if(floatingTexts.length){
+  for(const ft of floatingTexts){ft.dy-=26*realDt;ft.life+=realDt;}
+  for(let i=floatingTexts.length-1;i>=0;i--)if(floatingTexts[i].life>=2.4)floatingTexts.splice(i,1);
+  c.save();
+  c.font='700 17px system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.lineJoin='round';
+  floatingTexts.forEach((ft,i)=>{
+   const alpha=clamp(1-ft.life/2.4,0,1);
+   const px=clamp(sx,w*0.16,w*0.84),py=clamp(sy-46+ft.dy-(floatingTexts.length-1-i)*20,30,h-30);
+   c.globalAlpha=alpha;
+   c.strokeStyle='#050a12';c.lineWidth=4;c.strokeText(ft.text,px,py);
+   c.fillStyle=ft.color;c.fillText(ft.text,px,py);
+  });
+  c.restore();c.globalAlpha=1;c.textBaseline='alphabetic';
+ }
+ c.fillStyle='#adc0d4';c.font='11px system-ui';c.textAlign='left';c.fillText(`倍率 ${effZoom.toFixed(3)}×`,10,h-9);
+ c.restore(); // v2.4: 画面シェイクのオフセットを解除（レーダーは別キャンバス）
+ // ===== v2.5: 衝突の赤〜琥珀フラッシュオーバーレイ（画面全体） =====
+ if(impactFlash>0){
+  const a=clamp(impactFlash,0,1);
+  const ig=c.createRadialGradient(mx,my,Math.min(w,h)*0.10,mx,my,Math.max(w,h)*0.72);
+  ig.addColorStop(0,'rgba(255,190,120,'+(a*0.30).toFixed(3)+')');
+  ig.addColorStop(.55,'rgba(255,127,137,'+(a*0.26).toFixed(3)+')');
+  ig.addColorStop(1,'rgba(255,127,137,'+(a*0.42).toFixed(3)+')');
+  c.save();c.fillStyle=ig;c.fillRect(0,0,w,h);c.restore();
+  impactFlash=Math.max(0,impactFlash-3.5*realDt);
+ }
+ const radar=surface($('radar'));
+ if(radar){
+  // v2.2: レーダーは恒星＋位置測量データ取得済みの天体のみ。縮尺は表示限界半径に追従。
+  const {c,w,h}=radar,rx=w/2,ry=h/2,Rlimit=getChartedMaxRadius(),k=Math.min(w,h)*.44/Rlimit;
+  const radarBodies=pos.filter(p=>p.b.id==='sol'||profile.charts[p.b.id]===true);
+  c.fillStyle='#0b1321';c.fillRect(0,0,w,h);
+  for(const p of radarBodies){if(!p.b.parent&&p.b.r){c.strokeStyle='#314057';circle(c,rx,ry,p.b.r*k);c.stroke();}}
+  for(const p of radarBodies){c.fillStyle=p.b.color;circle(c,rx+p.x*k,ry+p.y*k,p.b.id===target?4:(p.b.parent?1.8:2.7));c.fill();}
+  const dx=ship.x*k,dy=ship.y*k,a=Math.min(1,(w/2-5)/(Math.abs(dx)||1),(h/2-5)/(Math.abs(dy)||1));
+  c.fillStyle='#fff';circle(c,rx+dx*a,ry+dy*a,2.4);c.fill();
+  c.font='10px system-ui';c.fillStyle='#9fb4c9';c.fillText('白点：探査機',5,h-6);
+ }
+}
+function canAssistNow(){
+ if(view.id!=='flight'||!flight||paused||!target)return false;
+ const p=ephem(time).find(p=>p.b.id===target);
+ if(!p||!p.b.ring)return false;
+ if(ship.fuel<=0)return false;
+ return relativeTo(ship,p).r<=p.b.ring*ASSIST_RANGE_RATIO;
+}
+function toggleAssist(){
+ if(view.id!=='flight'||!flight||paused)return;
+ if(!assist){
+  const p=ephem(time).find(p=>p.b.id===target);
+  if(!p||!p.b.ring||ship.fuel<=0)return;
+  if(relativeTo(ship,p).r>p.b.ring*ASSIST_RANGE_RATIO)return;
+ }
+ assist=!assist;
+ // v2.2: オン／オフ時はガイド推力キャッシュとステップカウンタをリセット
+ assistCache=null;assistStep=0;
+ if(assist)warp=1;
+ clearInput();
+ updateHUD();
+}
+const stage=$('stage');
+let view={id:'home'},stack=[],portMessage='',padPhase=0,manualAngle=0,manualSpeed=12,launchJob=null,routeWorker=null,lastSave=0;
+// v2.1: 手動発進用の太陽系マップ状態（公転停止・スナップショット利用）
+let manualView=null, manualSnapshot=null, manualPrediction=null, manualPredictionKey='', manualRecalcAt=0;
+const btn=(text,action,cls='',attrs='')=>`<button type="button" data-action="${action}" class="${cls}" ${attrs}>${text}</button>`;
+const disabled=x=>x?'disabled':'', tag=(text,cls='')=>`<span class="tag ${cls}">${text}</span>`;
+const meter=()=>`<div class="meter" role="meter" aria-label="燃料" aria-valuemin="0" aria-valuemax="${tank()}" aria-valuenow="${ship.fuel.toFixed(2)}"><span class="${ship.fuel<tank()*.2?'low':''}" style="width:${100*ship.fuel/tank()}%"></span></div>`;
+const datum=(label,value,id='')=>`<div class="datum"><small>${label}</small><span ${id?`id="${id}"`:''}>${value}</span></div>`;
+const fmtFuel=()=>`${ship.fuel.toFixed(2)} / ${tank().toFixed(1)} t`;
+// v2.6: 機体耐久（Hull）メーター。燃料メーターと同じ見た目で、しきい値ごとに色が変わる。
+const hullClass=()=>ship.hull<maxHull()*.25?'low':ship.hull<maxHull()*.5?'warn':'';
+const hullMeter=()=>`<div class="meter hull" role="meter" aria-label="機体耐久" aria-valuemin="0" aria-valuemax="${maxHull()}" aria-valuenow="${Math.round(ship.hull)}"><span class="${hullClass()}" style="width:${clamp(100*ship.hull/maxHull(),0,100)}%"></span></div>`;
+const status=()=>`<div class="status">${tag('現在地 '+byId[port].name,'cyan')}${tag('おカネ '+fmt(profile.credits)+' cr','amber')}${tag('燃料 '+fmtFuel(),'green')}${tag('荷物 '+cargoMass().toFixed(1)+' / '+cargoLimit()+' t')}</div>`;
+function deck(code,title,body,options={}){
+ stage.innerHTML=`<div id="deck"><header class="top"><div><div class="eyebrow">${code}</div><h2 tabindex="-1" data-head>${title}</h2></div>${options.port?status():`<div class="brand">ORBITAL SLINGSHOT / 航行コンピュータ</div>`}</header><section class="content">${body}</section><footer class="footer"><div id="message" role="status">${options.msg||''}</div>${options.footer??(stack.length?btn('戻る','back'):'')}</footer></div>`;
+}
+const choice=(title,sub,action,cls='',attrs='')=>btn(`<strong>${title}</strong><small>${sub}</small>`,action,`choice ${cls}`,attrs);
+function redraw(focusAction=''){
+ const active=document.activeElement, inputId=active?.matches('input')?active.id:'', action=focusAction||active?.dataset.action;
+ render();
+ const nodes=[...stage.querySelectorAll('button:not(:disabled)')];
+ (inputId&&$(inputId)||nodes.find(n=>n.dataset.action===action)||stage.querySelector('[data-head]'))?.focus({preventScroll:true});
+}
+function navigate(next,mode='push'){
+ clearInput();accumulator=0;frameStamp=performance.now();
+ if(view.id==='route'&&next.id!=='route'&&routeWorker){routeWorker.terminate();routeWorker=null;}
+ function navigate(next,mode='push'){
+ clearInput();accumulator=0;frameStamp=performance.now();
+ if(view.id==='route'&&next.id!=='route'&&routeWorker){routeWorker.terminate();routeWorker=null;}
+ if(view.id==='count'&&next.id!=='count')launchJob=null;
+ if(mode==='push')stack.push(view);if(mode==='root')stack=[];
+ view=next;paused=view.id!=='flight';render();stage.querySelector('[data-head]')?.focus({preventScroll:true});
+}
+ if(mode==='push')stack.push(view);if(mode==='root')stack=[];
+ view=next;paused=view.id!=='flight';render();stage.querySelector('[data-head]')?.focus({preventScroll:true});
+}
+const go=(id,extras={})=>navigate({id,...extras}), root=(id,extras={})=>navigate({id,...extras},'root');
+function back(){if(view.id==='count'){cancelLaunch();return;}if(stack.length)navigate(stack.pop(),'pop');}
+function toHome(){save();root('home');}
+function openPort(msg=''){if(flight)return;portMessage=msg;root('port');}
+function setMessage(t){const m=$('message');if(m)m.textContent=t;}
+function pageInfo(list,size){const pages=Math.max(1,Math.ceil(list.length/size)),p=clamp(view.page||0,0,pages-1);view.page=p;return {slice:list.slice(p*size,(p+1)*size),bar:pages>1?`<div class="pagebar" aria-label="ページ切替">${btn('← 前','page-prev','',disabled(!p))}<span>${p+1} / ${pages}</span>${btn('次 →','page-next','',disabled(p+1>=pages))}</div>`:''};}
+function renderHome(){stage.innerHTML=`<section id="home"><canvas id="homeSky" aria-hidden="true"></canvas><div><div class="eyebrow">ORBITAL NAVIGATION SIMULATOR</div><h1 tabindex="-1" data-head>Orbital <span>Slingshot</span></h1><div class="subtitle">スイングバイ・ボイジャー</div><p>重力を読み、軌道を選ぶ。<br>物資を運びながら、噴射だけに頼らない航法を学ぶ。</p></div><div class="card homeMenu"><div class="eyebrow">航海メニュー</div>${btn('はじめる','resume-home','primary',disabled(!hasSave&&!activated))}${btn('最初から','new')}${btn('図鑑・称号','book')}${btn('ガイド','guide')}${btn('セーブデータを消去','reset','danger')}${loadNotice?`<small class="amber" role="status">${loadNotice}</small>`:''}</div><div class="homecode eyebrow">航行・交易シミュレーション</div></section>`;drawHome();}
+function renderFlight(){stage.innerHTML=`<section id="flight"><header class="bar"><div class="row"><span class="eyebrow">航行中 / FLIGHT DECK</span><span class="tag" id="missionTime"></span></div><div class="row">${btn('時間 ×1','warp','', 'id="warp"')}${btn(sfx.muted?'🔇 音OFF':'🔊 音ON','toggle-mute','','id="mute" aria-pressed="'+sfx.muted+'" aria-label="サウンドの切り替え"')}<small>P / Esc</small>${btn('Ⅱ','pause','','aria-label="一時停止 (P または Escape)"')}</div></header><div class="main"><div class="visual"><canvas id="space" tabindex="0" data-head aria-label="宇宙航行。クリック長押しで指した方向へ噴射。前方の天体 [ ] をタップで目的地設定"></canvas><div class="flightcue" id="cue" role="status"></div></div><aside><div class="card"><div class="eyebrow">テレメトリ</div><div class="row spread wide"><small>燃料</small><strong id="fuel"></strong></div><div class="wide" id="fuelMeter">${meter()}</div><div class="row spread wide"><small>機体耐久</small><strong id="hull"></strong></div><div class="wide" id="hullMeter">${hullMeter()}</div><div id="telemetry">${datum('総質量','','mass')}${datum('速度','','speed')}${datum('テラまで','','homeDistance')}${datum('おカネ','','credits')}${datum('スイングバイ ／ スコア','','flybys')}</div></div><div class="card"><div class="eyebrow">ターゲット</div><h3 id="targetName"></h3><small id="targetRead"></small><div class="row flightactions">${btn('接近アシスト','assist','','id="assist"')}${btn('着陸','land','primary','id="land" hidden')}</div><div class="row flightactions">${btn('解除','clear-flight-target','', 'id="clearTarget"')}</div></div><div class="visual"><span class="label tag">星系レーダー</span><canvas id="radar" aria-label="測量データ取得済みの惑星配置。白点は探査機"></canvas></div></aside></div><footer class="controls"><span><kbd>W / ↑</kbd> 前進　<kbd>S / ↓</kbd> 逆噴射　<kbd>A・D / ←・→</kbd> 旋回　<kbd>Space / C</kbd> アシスト　<kbd>Q</kbd> 逆行整列　<kbd>Shift / F 長押し→離す</kbd> バースト　<kbd>E / Enter</kbd> 着陸　<kbd>P / Esc</kbd> ポーズ</span><div class="row flightactions"><span><kbd>ピンチ</kbd> ズーム</span>${btn('−','zoom-out','','aria-label="縮小"')}${btn('＋','zoom-in','','aria-label="拡大"')}</div></footer></section>`;bindCanvas();prediction=predict();updateHUD();draw();}
+function assistStatusText(){
+ if(!assist||!flight)return '';
+ const p=ephem(time).find(q=>q.b.id===target);
+ if(!p?.b.ring)return '';
+ const q=relativeTo(ship,p);
+ const phase=assistPhaseOf(q,p.b.ring);
+ const fuelWarn=ship.fuel<tank()*0.15?'・燃料残量警告':'';
+ return `接近アシスト作動中（${phase}）${fuelWarn}`;
+}
+function updateHUD(){if(view.id!=='flight'||!$('space'))return;
+ const pos=ephem(time),home=pos.find(q=>q.b.id==='terra'),p=pos.find(q=>q.b.id===target),q=p?relativeTo(ship,p):null,can=canAssistNow();
+ const text=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t;};
+ text('missionTime',`航行時計 ${time.toFixed(2)} s`);text('fuel',fmtFuel());text('mass',`${mass().toFixed(2)} t`);text('speed',`${hypot(ship.vx,ship.vy).toFixed(1)} u/s`);
+ text('homeDistance',`${(hypot(ship.x-home.x,ship.y-home.y)/AU).toFixed(2)} AU`);text('credits',`${fmt(profile.credits)} cr`);text('flybys',`${profile.flybys} 回 / ${fmt(profile.score)} pt`);
+ const m=$('fuelMeter').firstElementChild;m.setAttribute('aria-valuenow',ship.fuel.toFixed(2));m.firstElementChild.style.width=`${100*ship.fuel/tank()}%`;m.firstElementChild.classList.toggle('low',ship.fuel<tank()*.2);
+ // v2.6: 機体耐久（Hull）の数値とゲージ。50%未満=琥珀、25%未満または太陽熱ダメージ中=赤。
+ const solarHeat=hypot(ship.x,ship.y)<HEAT_RADIUS;
+ const hullPct=clamp(100*ship.hull/maxHull(),0,100);
+ text('hull',`${Math.ceil(ship.hull)} / ${maxHull()}`);
+ {const hm=$('hullMeter');if(hm){const bar=hm.firstElementChild;bar.setAttribute('aria-valuenow',String(Math.ceil(ship.hull)));bar.firstElementChild.style.width=`${hullPct}%`;bar.firstElementChild.className=(ship.hull<maxHull()*.25||solarHeat)?'low':hullClass();}}
+ text('targetName',p?.b.name??'ターゲット未設定');text('targetRead',q?`距離 ${q.r.toFixed(1)} u ・ ${p.b.ring?`相対速度 ${q.v.toFixed(1)} u/s`:'通過観測・着陸不可'}`:'P / Esc → 目的地を変更');
+ $('assist').disabled=!can&&!assist;$('assist').setAttribute('aria-pressed',String(assist));text('assist',assist?'アシスト解除':'接近アシスト');
+ {const clr=$('clearTarget');if(clr)clr.disabled=!target;}
+ $('land').hidden=!ready;if(ready)text('land',`${ready.b.name}へ着陸`);text('warp',`時間 ×${warp}`);$('warp').setAttribute('aria-pressed',String(warp>1));
+  const assistText=assistStatusText();
+ // v2.6: オーベルト・バースト（ドリフト方式）と太陽熱警告を最優先で通知
+ let cue='';
+ if(solarHeat)cue='WARNING: 太陽熱負荷上昇中！ 機体耐久が低下しています';
+ else if(oberth.inWindow)cue='BURST READY! キーを離して接線オーベルト・バースト！'+(oberth.charge>=0.98?'（フルチャージ：オーバードライブ付与）':'');
+ else if(oberth.overdrive>0)cue='OBERTH OVERDRIVE! 推進効率ブースト中';
+ else if(oberth.holding&&oberth.charge>0.02)cue='重力チャージ中... Shift / F を押し続け、25%以上で離せ！';
+ else if(oberth.charge>0.15)cue='重力チャージ減衰中... 有効圏内で Shift / F を押し続けよ';
+ else if(ready)cue='安全軌道：ドッキング可能';
+ else if(ship.fuel<=0)cue='燃料切れ · 慣性航行中（アシスト利用不可）';
+ else if(!target)cue=targetBoxes.length?'前方の [ ] 天体をクリック／タップで目的地に設定':'目標未設定（前方の [ ] をタップ／P・Esc → 目的地を変更）';
+ else if(!p)cue='目標天体が取得できません';
+ else if(!p.b.ring)cue='目標はスイングバイ観測対象・着陸不可（アシスト非対応）';
+ else if(assist)cue=assistText||'接近アシスト作動中';
+ else if(performance.now()<noteUntil)cue=note;
+ else if(can)cue='接近アシスト使用可能（Space / C）';
+ else cue=`接近アシスト：範囲外（${(q.r/p.b.ring).toFixed(1)}倍 / ${ASSIST_RANGE_RATIO}倍以内で有効）`;
+ text('cue',cue);
+}
+function renderPort(){deck('ORBITAL PORT / 停泊中',`${byId[port].name}軌道港`,`<p class="intro">取引と整備を済ませ、次の航路を準備します。</p><div class="grid">${choice('01　交易','現地市場で購入・船倉の積荷を売却','trade','portChoice')}${choice('02　機体整備','燃料補給・機体アップグレード','service','portChoice')}${choice('03　航路情報','位置測量データの取得・登録状況の確認','charts','portChoice')}${choice('04　出発','登録済み目的地・推奨航路・手動発進','launch-menu','portChoice')}</div>`,{port:true,msg:portMessage,footer:btn('タイトルへ戻る','home')});}
+function renderTrade(){const sell=view.tab==='sell',items=goods.filter(g=>sell?profile.cargo[g.id]:g.port===port),{slice,bar}=pageInfo(items,4);
+ deck('ORBITAL PORT / 交易',sell?'積荷の売却':'現地市場',`<div class="row">${btn('買う','trade-buy','','aria-pressed="'+!sell+'"')}${btn('売る','trade-sell','','aria-pressed="'+sell+'"')}${sell?btn('すべて売る · '+fmt(items.reduce((a,g)=>a+profile.cargo[g.id]*sellPrice(g,port),0))+' cr','sell-all','',disabled(!items.length)):''}</div><div class="grid">${slice.map(g=>{const price=sell?sellPrice(g,port):g.buy,max=sell?profile.cargo[g.id]:99;return `<article class="card"><h3>${g.name}</h3><p>${sell?'所持 '+max+' 個 ／ テラ参考 '+fmt(g.baseSell)+' cr':'単位重量 '+g.m+' t ／ 基準売値 '+fmt(g.baseSell)+' cr'}</p><div class="row wide spread"><span class="price amber">${fmt(price)} cr / 個</span><label>個数 <input type="number" id="qty-${g.id}" data-item="${g.id}" min="1" max="${max}" step="1" value="1"></label><output id="total-${g.id}">${fmt(price)} cr</output>${btn(sell?'売る':'買う',`${sell?'sell':'buy'}:${g.id}`,'primary',disabled(!sell&&(profile.credits<price||cargoMass()+g.m>cargoLimit())))}</div></article>`;}).join('')}</div>${!items.length?`<div class="notice">${sell?'積荷はありません。':'この港に購入可能な商品はありません。'}</div>`:''}${bar}`,{port:true,msg:view.msg});}
+function renderService(){const need=Math.max(0,tank()-ship.fuel),cost=port==='terra'?0:Math.ceil(need*80);
+ // v2.6: 機体耐久（修理）カード。耐久1あたり 12 cr、テラ軌道港でのみ受け付ける。
+ const repairCost=Math.ceil((maxHull()-ship.hull)*12);
+ const repairCard=`<div class="card tight"><div class="row wide spread"><h3>機体耐久 ${Math.ceil(ship.hull)} / ${maxHull()}</h3>${port==='terra'?btn(ship.hull>=maxHull()?'修理完了':`機体を修理 · ${fmt(repairCost)} cr`,'repair','primary',disabled(ship.hull>=maxHull()||profile.credits<repairCost)):''}</div>${hullMeter()}<small>${port==='terra'?(ship.hull>=maxHull()?'機体は万全です。':'耐久 1 あたり 12 cr ／ 太陽熱・衝突で低下した機体を満タンに戻します。'):'機体修理はテラ軌道港で受け付けています。'}</small></div>`;
+ deck('ORBITAL PORT / 機体整備','補給とアップグレード',`<div class="card tight"><div class="row wide spread"><h3>燃料 ${fmtFuel()}</h3>${btn(need<=0?'満タン':`満タン補給 · ${fmt(cost)} cr`,'refuel','primary',disabled(need<=0||profile.credits<cost))}</div>${meter()}<small>${port==='terra'?'テラでは無料で補給できます。':'燃料 1 t あたり 80 cr'}</small></div>${repairCard}${port==='terra'?`<div class="grid three">${upgrades.map(u=>{const l=profile.levels[u.id],c=upgradeCost(u,l);return `<article class="card tight"><h3>${u.name}</h3><p>${u.desc}</p><div class="row spread wide">${tag(`Lv.${l} / 10`,'cyan')}${btn(l===10?'最大レベル':`${fmt(c)} cr で強化`,`up:${u.id}`,'',disabled(l===10||profile.credits<c))}</div></article>`;}).join('')}</div>`:'<div class="notice">アップグレードはテラ軌道港で受け付けています。</div>'}`,{port:true,msg:view.msg});}
+const systems=[{id:'inner',name:'内惑星',ids:['mercury','venus','terra','mars']},{id:'jove',name:'木星系',ids:['jove']},{id:'saturn',name:'土星系',ids:['saturn']},{id:'outer',name:'外惑星',ids:['uranus','ice']}];
+const modeText={buy:'現地測量データ',owned:'登録済みの航路',target:'目的地を選ぶ'};
+// v2.2: 目的地マップは「行って帰ってきた天体」だけを対象にする（航路情報画面は従来通り測量データ基準）
+const returnedBody=b=>profile.returned?.[b.id]===true;
+const availableBody=b=>view.mode==='owned'?!!profile.charts[b.id]:view.mode==='target'?returnedBody(b):true;
+const children=id=>bodies.filter(b=>b.parent===id);
+// その系統に属する惑星・衛星のいずれかが表示対象かを判定し、系統ボタンの出現を制御する
+const systemBodies=g=>g.ids.flatMap(id=>[byId[id],...children(id)]);
+const systemVisible=g=>systemBodies(g).some(availableBody);
+
+// v2.1: 測量データ購入は現地港のみ。ガス惑星は接近ビーコンで取得。
+function renderCharts(){
+ const b=byId[port];
+ const owned=!!profile.charts[port];
+ const cost=chartCost(b);
+ const isStar=port==='sol';
+ let content='';
+ if(isStar){
+  content=`<div class="notice">恒星の位置測量データは購入対象外です。</div>`;
+ }else if(owned){
+  content=`<div class="card confirm"><div class="eyebrow green">取得済み</div><h3>${b.name} 位置測量データ</h3><p>登録済みです。他の軌道港でも目的地設定・推奨航路に使用できます。</p></div>`;
+ }else{
+  content=`<div class="card confirm"><div class="eyebrow">${byId[port].name} 軌道港</div><h3>${b.name} 位置測量データ</h3><div class="metrics">${datum('状態','未登録')}${datum('購入価格',fmt(cost)+' cr')}${datum('用途','推奨航路の探索')}</div><p>購入後は全軌道港から目的地設定と推奨航路に使用できます。</p>${btn(`買う · ${fmt(cost)} cr`,`chart-buy:${port}`,'primary',disabled(profile.credits<cost))}</div>`;
+ }
+ deck('ORBITAL PORT / 航路情報','航路情報ターミナル',`<p class="intro">位置測量データは、その天体の軌道港で取得できます。</p><div class="notice">登録済み ${Object.keys(profile.charts).length} / ${bodies.length-1}　・　ガス惑星は接近ビーコンで取得可能です。</div>${content}<div class="row">${btn('登録済み一覧','map:owned')}</div>`,{port:true,msg:view.msg});
+}
+function mapRow(b,parent=false){const isHere=!flight&&port===b.id,selected=target===b.id,owned=!!profile.charts[b.id];
+ const state=view.mode==='target'?(returnedBody(b)?'帰還済み':'未到達'):(owned?'登録済み':'未登録');
+ return choice(`${parent?'↳ ':''}${b.name}${isHere?'　· 現在地':''}${selected?'　· 選択中':''}`,`${state} ／ ${b.ring?'軌道港あり':'通過観測のみ'}${b.parent?' ／ '+byId[b.parent].name+'の衛星':''}`,`body:${b.id}`,'',`aria-current="${selected||isHere}"`);}
+function renderMap(){
+ const sys=systems.find(g=>g.id===view.sys),context=view.mode==='target'?(flight?`航行中 ／ 最終出港地 ${byId[port].name}`:`現在地 ${byId[port].name}`):`現在地 ${byId[port].name}`;
+ // v2.2: 目的地モードでは「行って帰ってきた天体」だけを階層表示する
+ const targetMode=view.mode==='target';
+ const content=sys?sys.ids.map(id=>{const b=byId[id],moons=children(id).filter(availableBody);return (availableBody(b)?mapRow(b):'')+(moons.length?choice(`${b.name}の衛星`,`${moons.length} 天体` ,`moons:${id}`):'');}).join('')
+  :systems.filter(g=>targetMode?systemVisible(g):true).map(g=>{const n=g.ids.flatMap(id=>[byId[id],...children(id)]).filter(availableBody).length;return choice(g.name,`${n} 天体`, `sys:${g.id}`,'',disabled(!n));}).join('');
+ const moon=byId[view.moon],grid=moon?children(moon.id).filter(availableBody).map(b=>mapRow(b,true)).join(''):content;
+ const blank=targetMode&&!grid&&!sys&&!moon?`<div class="notice">帰還済みの天体がまだありません。どこかの天体に着陸し、テラ軌道港へ帰還すると、その天体がここに表示されます。</div>`:'';
+ const intro=targetMode?'<p class="intro">目的地にできるのは、着陸してテラへ帰還したことのある天体です。推奨航路は測量データ取得済みの天体のみ利用可能です。</p>':'';
+ deck('NAVIGATION / 天体マップ',modeText[view.mode],`<div class="row spread"><div class="mapcrumb">太陽系${sys?' › '+sys.name:''}${moon?' › '+moon.name+'の衛星':''}</div><div class="status">${tag(context,'cyan')}${tag('目標 '+(byId[target]?.name??'未設定'))}</div></div>${intro}<div class="grid three">${grid}</div>${blank}${!grid&&!blank&&!sys?'<div class="notice">この階層に表示対象の天体はありません。</div>':''}${targetMode&&!sys&&target?`<div>${btn('目標を解除','clear-target')}</div>`:''}`,{port:!flight,msg:view.msg});
+}
+function renderBody(){const b=byId[view.body],owned=!!profile.charts[b.id],p=ephem(time).find(p=>p.b===b),dist=relativeTo(ship,p).r,here=!flight&&port===b.id;const price=chartCost(b);
+ const isLandable=!!b.ring;
+ const canTarget=view.mode==='target'&&(flight||b.id!==port);
+ let action='';
+ if(view.mode==='target') action=btn(here?'現在停泊中':target===b.id?'選択中':'目的地に設定','choose-target','primary',disabled(!canTarget||target===b.id));
+ else action=btn(owned?'取得済み':`買う · ${fmt(price)} cr`,'chart-buy:'+b.id,'primary',disabled(owned||!here||profile.credits<price));
+ let note='';
+ if(view.mode==='target'&&!owned)note='測量データ未取得：手動発進と接近アシストは利用可能、推奨航路は未解放。';
+ if(!isLandable)note=note||'スイングバイ観測対象・着陸不可。接近アシスト・着陸対象にはなりません。';
+ if(!here&&view.mode!=='target')note=note||'測量データは現地の軌道港でのみ購入できます。';
+ deck('NAVIGATION / 天体詳細',b.name,`<div class="mapcrumb">太陽系 › ${systems.find(g=>g.id===view.sys)?.name??''}${b.parent?' › '+byId[b.parent].name:''} › ${b.name}</div><div class="card confirm"><div class="row">${tag(owned?'登録済み':'未登録',owned?'green':'amber')}${here?tag('現在地','cyan'):''}${b.id===target?tag('選択中','cyan'):''}${isLandable?'':tag('着陸不可','amber')}</div><h3>${isLandable?'着陸可能':'スイングバイ観測対象'}</h3><div class="metrics">${datum('探査機からの距離',`${dist.toFixed(1)} u`)}${datum(b.parent?'親天体からの軌道半径':'太陽からの軌道半径',`${b.r.toFixed(1)} u`)}${datum('位置測量データ',owned?'取得済み':`${fmt(price)} cr`)}</div>${note?`<p class="amber">${note}</p>`:''}${action}</div>`,{port:!flight,msg:view.msg});}
+function renderLaunchMenu(){const b=byId[target],hasTarget=!!b&&target!==port,hasChart=hasTarget&&!!profile.charts[target];deck('ORBITAL PORT / 発進準備','発進方法を選ぶ',`<div class="notice row spread"><strong>目的地：${hasTarget?targetLabel(b):'未設定'}</strong>${btn('天体マップを開く','map:target')}</div>${hasTarget&&!hasChart?`<div class="notice amber">推奨航路は測量データ取得後に利用可能。航路情報で入手！</div>`:''}<div class="grid">${choice('推奨航路を設定',hasTarget?(hasChart?'数値探索で出発条件を求めます。':'測量データ未取得のため利用できません。'):'登録済みの目的地を先に設定してください。','route','portChoice',disabled(!hasChart))}${choice('手動発進','太陽系全体の航路計画で、角度と初速を決めます。','manual','portChoice')}</div>`,{port:true});}
+function renderRoute(){const r=view.result,b=byId[target];let body=view.pending?`<div class="card confirm"><div class="eyebrow">COMPUTING</div><h3>無噴射の軌道を探索中</h3><p>複数の飛行時間と発進条件を試し、衝突や初速上限を確認しています。</p></div>`:r?`<div class="card confirm"><div class="eyebrow">航路を算出</div><h3>${targetLabel(b)}</h3><div class="metrics">${datum('発進角度 · 星系座標',r.angle.toFixed(1)+'°')}${datum('初速 · 出港天体基準',r.v.toFixed(1)+' u/s')}${datum('推定接近時間','約 '+r.seconds.toFixed(1)+' s')}</div><p>${routeSummary(b,r)}</p>${btn('この航路で発進','start-route','primary')}</div>`:`<div class="card confirm"><div class="eyebrow amber">航路を取得できません</div><h3>${view.error?'探索処理に失敗しました':'条件を満たす航路が見つかりませんでした'}</h3><p>${view.error?'ターゲットを変更するか、手動発進を選んでください。':'現在の天体配置では、安全な航路を見つけられませんでした。'}</p><div class="row">${btn('手動発進にきりかえ','manual','primary')}${btn('ターゲットをえらび直す','map:target')}${view.error?btn('再計算','retry-route'):''}</div></div>`;deck('FLIGHT PLANNING / 数値探索','推奨航路',body,{port:true});}
+function routeSummary(b,r){const same=b.parent&&(port===b.parent||byId[port].parent===b.parent);return b.parent&&!same?`まず ${byId[b.parent].name} の近傍へ向かう航路です。衛星への最終接近は航行中に調整してください。`:b.fly?`無噴射の通過観測を想定。探索時の速度比は ${r.gain.toFixed(2)} 倍です。`: '無噴射で目標の近傍を通る航路です。ドッキングには相対速度と安全軌道の調整が必要です。';}
+
+// v2.2: 手動発進マップのズーム下限・パン限界は「表示限界半径」に連動する
+function computeManualSystemZoom(){
+ const el=$('systemMap');
+ const w=el?.clientWidth||700,h=el?.clientHeight||520;
+ return Math.min(w,h)*.46/getChartedMaxRadius();
+}
+function manualZoomBounds(){
+ const el=$('systemMap');
+ const w=el?.clientWidth||700,h=el?.clientHeight||520;
+ return {min:Math.min(w,h)*.46/getChartedMaxRadius(),max:8,Rlimit:getChartedMaxRadius()};
+}
+// 太陽中心から R_limit を大きく超えて画面外へ逃げないようにパン中心を制限する
+function clampManualView(){
+ if(!manualView)return;
+ const {Rlimit}=manualZoomBounds();
+ const d=hypot(manualView.cx,manualView.cy);
+ if(d>Rlimit&&d>0){manualView.cx*=Rlimit/d;manualView.cy*=Rlimit/d;}
+}
+function manualAngleRadians(){return deg(padPhase+manualAngle*Math.PI/180)*Math.PI/180;}
+function computeManualPrediction(){
+ const angleSys=deg(padPhase+manualAngle*Math.PI/180);
+ const s=launchState(angleSys,manualSpeed,padPhase);
+ let pos=ephem(time);
+ const points=[[s.x,s.y]];
+ const startTime=time;
+ const horizonSec=90;
+ const dt=1/70;
+ const steps=Math.round(horizonSec/dt);
+ let hitBody=null;
+ let minTargetDist=Infinity,minTargetStep=-1;
+ const targetP=target&&byId[target]?ephem(startTime).find(p=>p.b.id===target):null;
+ for(let i=1;i<=steps;i++){
+  const x=s.x,y=s.y;
+  advance(s,pos,0,0,dt);
+  const end=ephem(startTime+i*dt);
+  const hit=collision(x,y,s,pos,end);
+  if(hit){points.push([s.x,s.y,true]);hitBody=hit;break;}
+  if(i%50===0)points.push([s.x,s.y]);
+  if(targetP){
+   const tp=end.find(p=>p.b.id===target);
+   if(tp){const d=hypot(s.x-tp.x,s.y-tp.y);if(d<minTargetDist){minTargetDist=d;minTargetStep=i;}}
+  }
+  if(hypot(s.x,s.y)>LIMIT*1.2)break;
+  pos=end;
+ }
+ return {points,hitBody,minTargetDist,minTargetStep,horizon:horizonSec};
+}
+let lastManualPredictionTime=0;
+function updateManualPrediction(force=false){
+ const now=performance.now();
+ if(!force&&now-lastManualPredictionTime<120)return;
+ const key=`${port}:${target||''}:${manualSpeed.toFixed(1)}:${manualAngle.toFixed(1)}:${padPhase.toFixed(3)}`;
+ if(!force&&key===manualPredictionKey&&manualPrediction)return;
+ lastManualPredictionTime=now;
+ manualPredictionKey=key;
+ try{manualPrediction=computeManualPrediction();}
+ catch(err){console.error('prediction error:',err);return;}
+ const info=$('manualPredictionInfo');
+ if(info&&view.id==='manual'){
+  const r=manualPrediction;
+  let txt=`予測 ${r.horizon}秒`;
+  if(r.hitBody)txt+=` ／ <span class="red">${r.hitBody.name}に衝突</span>`;
+  else if(target&&r.minTargetDist<Infinity){
+   const tp=byId[target];
+   txt+=` ／ ${tp.name}への最短 ${r.minTargetDist.toFixed(1)} u（${(r.minTargetStep/70).toFixed(1)}秒後）`;
+   if(tp.ring&&r.minTargetDist<=tp.ring*1.5)txt+=' <span class="green">・安全圏突入</span>';
+  }
+  info.innerHTML=txt;
+ }
+}
+function renderLaunchVisual(){
+ const counting=view.id==='count';
+ if(counting){
+  deck('LAUNCH CONTROL / 発射管制','発進シーケンス',`<div class="pair" style="grid-template-columns:1fr"><div class="visual"><span class="label tag">${byId[port].name} ／ 発射台ロック</span><canvas id="pad" aria-label="発射台と発進方向の矢印"></canvas><div class="count"><div id="countRead">3</div><small>LAUNCH SEQUENCE</small></div></div></div>`,{port:true,msg:'発進条件を確定。点火までは航行時計・燃料は変化しません。',footer:btn('発進をキャンセル','cancel-launch')});
+  drawPad();
+  return;
+ }
+ const targetBody=target?byId[target]:null;
+ const hasChart=target&&profile.charts[target];
+ deck('FLIGHT PLANNING / 手動発進','太陽系 航路計画',`<div id="manualWrap" style="display:grid;grid-template-columns:2.2fr 1fr;gap:12px;min-height:0;flex:1"><div class="visual" style="min-height:0"><canvas id="systemMap" tabindex="0" data-head aria-label="太陽系マップ。ホイールで拡大縮小、ドラッグで移動、天体クリックで目標選択"></canvas><div class="flightcue" id="mapCue">現在地 ${byId[port].name}　／　目標 ${targetBody?targetBody.name:'未設定'}</div></div><div class="card manualControls" style="padding:14px 16px"><div class="eyebrow">発進条件</div><div class="row spread wide"><small>目標</small><strong>${targetBody?targetBody.name:'未設定'}</strong></div>${targetBody&&!hasChart?'<small class="amber">測量データ未取得：推奨航路は未解放</small>':''}<h3>初速 · 出港天体基準</h3><output class="big cyan" id="speedRead">${manualSpeed.toFixed(1)} u/s</output><input type="range" id="manualSpeed" min="0" max="90" step="0.1" value="${manualSpeed}" aria-label="初速"><div class="row spread wide muted"><span>0 u/s</span><span>90 u/s</span></div><h3>発射台の向きからの角度</h3><output class="big" id="angleRead">${manualAngle.toFixed(1)}°</output><div class="row">${btn('↶','angle-left','','aria-label="反時計回りに5度"')}${btn('↷','angle-right','','aria-label="時計回りに5度"')}<small>A/←　D/→</small></div><small>自転は演出のみで初速には加算されません。</small><div class="predInfo" id="manualPredictionInfo"></div><div class="row flightactions"><span><kbd>縮尺率</kbd></span>${btn('太陽系全体','map-full','','id="mapFull"')}${btn('出発天体','map-focus','','id="mapFocus"')}</div><button type="button" class="primary wide" data-action="start-manual" style="margin-top:6px">この条件で発射</button></div></div>`,{port:true,msg:'ホイールで拡大縮小／ドラッグで移動／天体クリックで目標選択'});
+ bindSystemMap();
+ updateManualPrediction(true);
+ drawSystemMap();
+}
+function bindSystemMap(){
+ const el=$('systemMap');
+ if(!el)return;
+ // レイアウト確定後の実サイズで、初期ズームを表示限界（minZoom）に合わせ直す
+ if(manualView){const {min,max}=manualZoomBounds();manualView.zoom=clamp(manualView.zoom,min,max);clampManualView();}
+ // v2.2: ドラッグでのパン（1本指）とピンチズーム（2本指）を併用する
+ const active=new Map();
+ let dragStart=null, pinch=null;
+ const local=e=>{const r=el.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*el.clientWidth,y:(e.clientY-r.top)/r.height*el.clientHeight};};
+ const spread=()=>{const [a,b]=[...active.values()];return hypot(a.x-b.x,a.y-b.y)||1;};
+ const middle=()=>{const [a,b]=[...active.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};};
+ const applyZoomAt=(zoom,px,py)=>{
+  if(!manualView)return;
+  const {min,max}=manualZoomBounds();
+  const wx=manualView.cx+(px-el.clientWidth/2)/manualView.zoom;
+  const wy=manualView.cy+(py-el.clientHeight/2)/manualView.zoom;
+  manualView.zoom=clamp(zoom,min,max);
+  manualView.cx=wx-(px-el.clientWidth/2)/manualView.zoom;
+  manualView.cy=wy-(py-el.clientHeight/2)/manualView.zoom;
+  clampManualView();
+  drawSystemMap();
+ };
+ el.onpointerdown=e=>{
+  if(e.button!==0)return;
+  e.preventDefault();
+  el.focus({preventScroll:true});
+  try{el.setPointerCapture(e.pointerId);}catch{}
+  active.set(e.pointerId,local(e));
+  if(active.size===1&&manualView){
+   dragStart={x:e.clientX,y:e.clientY,cx:manualView.cx,cy:manualView.cy,moved:false,id:e.pointerId};
+  }else if(active.size>=2&&manualView){
+   dragStart=null;
+   pinch={dist:spread(),zoom:manualView.zoom,center:middle()};
+  }
+ };
+ el.onpointermove=e=>{
+  if(!active.has(e.pointerId)||!manualView)return;
+  active.set(e.pointerId,local(e));
+  if(active.size>=2&&pinch){
+   // 指の間隔の変化率でズーム（下限 minZoom でクリップ）
+   const c=middle();
+   applyZoomAt(pinch.zoom*(spread()/pinch.dist),c.x,c.y);
+   return;
+  }
+  if(!dragStart||dragStart.id!==e.pointerId)return;
+  const r=el.getBoundingClientRect();
+  const dxPix=e.clientX-dragStart.x, dyPix=e.clientY-dragStart.y;
+  if(Math.abs(dxPix)>3||Math.abs(dyPix)>3)dragStart.moved=true;
+  const scaleX=el.clientWidth/r.width, scaleY=el.clientHeight/r.height;
+  manualView.cx=dragStart.cx-dxPix*scaleX/manualView.zoom;
+  manualView.cy=dragStart.cy-dyPix*scaleY/manualView.zoom;
+  clampManualView();
+  drawSystemMap();
+ };
+ const endDrag=e=>{
+  const wasSingle=active.size===1;
+  active.delete(e.pointerId);
+  if(active.size<2)pinch=null;
+  if(dragStart&&dragStart.id===e.pointerId){
+   if(!dragStart.moved&&wasSingle)handleMapClick(e);
+   dragStart=null;
+  }
+ };
+ el.addEventListener('pointerup',endDrag);
+ el.addEventListener('pointercancel',e=>{active.delete(e.pointerId);if(active.size<2)pinch=null;if(dragStart?.id===e.pointerId)dragStart=null;});
+ el.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(!manualView)return;
+  const p=local(e);
+  const factor=e.deltaY<0?1.16:1/1.16;
+  applyZoomAt(manualView.zoom*factor,p.x,p.y);
+ },{passive:false});
+}
+function handleMapClick(e){
+ const el=$('systemMap');
+ if(!el||!manualView||!manualSnapshot)return;
+ const r=el.getBoundingClientRect();
+ const px=(e.clientX-r.left)/r.width*el.clientWidth;
+ const py=(e.clientY-r.top)/r.height*el.clientHeight;
+ let closest=null,minD=26;
+ for(const p of manualSnapshot){
+  const x=el.clientWidth/2+(p.x-manualView.cx)*manualView.zoom;
+  const y=el.clientHeight/2+(p.y-manualView.cy)*manualView.zoom;
+  const d=hypot(x-px,y-py);
+  if(d<minD){minD=d;closest=p.b;}
+ }
+ if(closest&&closest.id!=='sol'&&closest.id!==port){
+  target=closest.id;
+  const cue=$('mapCue');if(cue)cue.textContent=`現在地 ${byId[port].name}　／　目標 ${closest.name}`;
+  const tRow=stage.querySelector('.manualControls .row.spread strong');if(tRow)tRow.textContent=closest.name;
+  updateManualPrediction(true);
+  drawSystemMap();
+ }
+}
+function drawSystemMap(){
+ const el=$('systemMap');
+ if(!el)return;
+ const surf=surface(el);
+ if(!surf||!manualView||!manualSnapshot)return;
+ const {c,w,h}=surf;
+ const {cx,cy,zoom}=manualView;
+ const X=x=>w/2+(x-cx)*zoom, Y=y=>h/2+(y-cy)*zoom;
+ c.fillStyle='#080f1e';c.fillRect(0,0,w,h);
+ for(const [sx,sy,r,a] of stars){c.globalAlpha=a;c.fillStyle='#afc9f5';circle(c,sx*w,sy*h,r);c.fill();}
+ c.globalAlpha=1;
+ // 恒星
+ const sol=manualSnapshot.find(p=>p.b.id==='sol');
+ if(sol){const x=X(0),y=Y(0);const g=c.createRadialGradient(x-8,y-8,0,x,y,32*Math.max(1,zoom));g.addColorStop(0,'#fff5d0');g.addColorStop(1,'#ffb85f00');c.fillStyle=g;circle(c,x,y,32*Math.max(1,zoom));c.fill();}
+ // 惑星軌道
+ c.strokeStyle='#27364c';c.lineWidth=1;
+ for(const b of bodies){
+  if(b.parent||!b.r)continue;
+  circle(c,X(0),Y(0),b.r*zoom);c.stroke();
+ }
+ // 衛星軌道（拡大時のみ）
+ if(zoom>0.15){
+  c.globalAlpha=clamp((zoom-.15)/.4,0,1);c.strokeStyle='#2d4559';c.lineWidth=.8;
+  for(const b of bodies){
+   if(!b.parent)continue;
+   const par=manualSnapshot.find(p=>p.b.id===b.parent);if(!par)continue;
+   circle(c,X(par.x),Y(par.y),b.r*zoom);c.stroke();
+  }
+  c.globalAlpha=1;
+ }
+ // 天体
+ const minDraw=3.5;
+ for(const p of manualSnapshot){
+  const b=p.b,x=X(p.x),y=Y(p.y),drawR=Math.max(minDraw,b.R*zoom);
+  if(b.ring){circle(c,x,y,b.ring*zoom);c.lineWidth=Math.max(.5,b.ring*.3*zoom);c.strokeStyle='#6ac9982b';c.stroke();}
+  if(b.fly){circle(c,x,y,b.fly*zoom);c.setLineDash([3,4]);c.lineWidth=.9;c.strokeStyle='#e6b47d60';c.stroke();c.setLineDash([]);}
+  const g=c.createRadialGradient(x-drawR*.28,y-drawR*.3,0,x,y,drawR*1.05);
+  g.addColorStop(0,b.color);g.addColorStop(.68,b.color);g.addColorStop(1,'#28354b');
+  c.fillStyle=g;circle(c,x,y,drawR);c.fill();
+  if(b.id===target){circle(c,x,y,drawR+4);c.strokeStyle='#91dcff';c.lineWidth=1.6;c.stroke();}
+  if(b.id===port){circle(c,x,y,drawR+8);c.strokeStyle='#72E3AF';c.lineWidth=2.2;c.stroke();}
+  c.fillStyle=b.color;c.font='11px system-ui';c.textAlign='left';
+  c.fillText(b.name,x+drawR+4,y-4);
+  if(b.parent&&zoom<0.06&&b.parent!==port&&b.id!==target){
+   // 高倍率縮小時は衛星ラベル非表示
+  }
+ }
+ // 探査機（発射位置）＋発進方向
+ const portP=manualSnapshot.find(p=>p.b.id===port);
+ const portBody=byId[port];
+ if(portP&&portBody.ring){
+  const sx=portP.x+Math.cos(padPhase)*portBody.ring;
+  const sy=portP.y+Math.sin(padPhase)*portBody.ring;
+  const px=X(sx),py=Y(sy);
+  const aSys=(padPhase+manualAngle*Math.PI/180);
+  c.save();c.translate(px,py);c.rotate(aSys);
+  c.fillStyle='#f5fcff';c.strokeStyle='#5692b3';c.lineWidth=1;
+  c.beginPath();c.moveTo(11,0);c.lineTo(-7,-6);c.lineTo(-4,0);c.lineTo(-7,6);c.closePath();c.fill();c.stroke();
+  c.restore();
+  const arrowLen=Math.max(28,Math.min(90,60));
+  arrow(c,px,py,arrowLen*Math.cos(aSys),arrowLen*Math.sin(aSys),'#72E3AF',9);
+ }
+ // 予測軌道
+ if(manualPrediction&&manualPrediction.points.length>1){
+  c.strokeStyle='#8bddff';c.lineWidth=1.2;c.setLineDash([4,5]);
+  c.beginPath();
+  manualPrediction.points.forEach(([x,y,hit],i)=>{const px=X(x),py=Y(y);if(i===0)c.moveTo(px,py);else c.lineTo(px,py);});
+  c.stroke();c.setLineDash([]);
+  const last=manualPrediction.points[manualPrediction.points.length-1];
+  c.fillStyle=last[2]?'#ff9b9f':'#8bddff';circle(c,X(last[0]),Y(last[1]),3);c.fill();
+ }
+ c.fillStyle='#adc0d4';c.font='11px system-ui';c.textAlign='left';
+ c.fillText(`倍率 ${zoom.toFixed(4)}×　中央 (${cx.toFixed(0)}, ${cy.toFixed(0)})`,10,h-9);
+}
+function focusSystemView(mode){
+ if(!manualView)return;
+ if(mode==='full'){
+  // 「太陽系全体」は表示限界（minZoom）に合わせてリセット
+  manualView.cx=0;manualView.cy=0;manualView.zoom=computeManualSystemZoom();
+ }
+ else if(mode==='port'){
+  const portP=manualSnapshot?.find(p=>p.b.id===port);
+  if(portP){
+   const {min,max}=manualZoomBounds();
+   manualView.cx=portP.x;manualView.cy=portP.y;
+   manualView.zoom=clamp(220/(byId[port].ring*3),min,max);
+   clampManualView();
+  }
+ }
+ drawSystemMap();
+}
+function zoomMap(factor){
+ if(!manualView)return;
+ const {min,max}=manualZoomBounds();
+ manualView.zoom=clamp(manualView.zoom*factor,min,max);
+ clampManualView();
+ drawSystemMap();
+}
+const guidePages=[
+ ['基本操作','W / ↑ で前進噴射、S / ↓ で逆噴射。A・D / ←・→ で旋回し、P / Esc でポーズします。E / Enter は緑の安全軌道に入ったときにドッキングします。','噴射せずに機首だけ回してみましょう。機首の向きと飛ぶ向きは同じとは限りません。'],
+ ['慣性航行','噴射を止めても速度はゼロになりません。外力がなければ速度は一定ですが、この星系では重力で軌道が曲がります。点線は、今から無噴射で飛んだときの予測です。','噴射を止め、点線が時間とともに実際の航跡に変わる様子を観察しましょう。'],
+ ['推進と逆噴射','スラスターは現在の速度を直接置き換えるのではなく、加速度を加えます。逆噴射は機首と逆向きの力です。Q は目標に対する速度と逆向きに機首を合わせます（目標未設定なら恒星基準）。','Q で逆行方向を向いて W を押すと、目標に対する速さを落とせます。Q 自体は噴射しません。'],
+ ['重力と軌道','天体の重力を合成して探査機を動かしています。近づくほど引力は強くなりますが、計算上、中心近くの極端な値は抑えています。円軌道には、落下を続けながら天体を回り込むだけの接線速度が必要です。','緑の帯の幅は着陸の許容高度と一致しています。帯に入るだけでは着陸できず、半径方向・接線方向の相対速度にも条件があります。'],
+ ['接近アシスト','軌道港のある目標に安全軌道半径の3倍以内まで接近すると Space / C で有効にでき、4倍より遠ざかると自動解除されます。機体整備の「姿勢制御・着陸アシスト」が低い間は推力の更新が粗く、大きく行き過ぎて蛇行します。Lv.10 で毎フレーム更新の高精度誘導になります。手動入力で解除されます。','Lv.0 と Lv.10 で同じ目標へアシスト進入し、軌道の蛇行の違いを比べましょう。「安全軌道」表示が出たら E でドッキングします。'],
+ ['オーベルト・バースト（ドリフト方式）','恒星ソルを含むすべての天体に「オーベルト有効圏」があります。有効圏に入って天体へ落下している間（相対動径速度がマイナス）に Shift または F キーを長押しすると、表面近接率が高いほど速く重力チャージが溜まります。溜めている間は時間加速が自動で×1に戻り、画面端が琥珀色に染まり、探査機の周囲にシアン→琥珀→白熱のオーラ・リングが現れます。前進噴射（W / ↑ / 画面長押し）ではバーストは発動しません。','有効圏は、恒星ソルなら半径×3.1（99.2 u、マーキュリー軌道のすぐ内側）、ガス惑星ならスイングバイ観測半径、その他の天体なら天体半径×5.5か安全軌道半径×2.2の大きい方です。予測軌道に◇（近点マーカー）が出たら、そこがチャージの狙い目です。'],
+ ['スイングバイと接線バースト','Shift / F を押し続けてチャージが 25% 以上に達すると、探査機の周囲に白い二重の照準リングが出て、緑のガイド矢印が解放時の接線方向（相対接線速度 vt の向き。垂直落下時は機首に近い向き）を示します。チャージキーを離した瞬間、25% 以上ならその接線方向へ (6 + 22 × チャージ量^1.25) × 天体の大きさ係数 × (0.65 + 0.85 × 表面近接率) × (エンジン強化補正) の瞬間速度（Δv）が加算されます。25% 未満で離すとキャンセルです。','最接近点を通過した直後の短い猶予（相対動径速度 0〜+2.5）まではチャージが減衰せず維持され、そこを過ぎると急速に減衰します。キーを押したまま有効圏から外れるとチャージは即座に消滅します。レーシングゲームのドリフトと同じで、早すぎる解放は加速が小さく、遅いと天体に衝突します。◇が近づいて白いリングが出たら、離すタイミングの狙い目です。'],
+ ['バースト後のオーバードライブ','オーバードライブ（1.6秒：燃料消費0・推力1.5倍）はフルチャージ（98%以上）で解放したときのみ付与されます。この間の航跡は太く輝くゴールドで描かれ、フルチャージ時は画面にヒットストップ（65ミリ秒、通常は35ミリ秒）・画面シェイク・シアンとゴールドの二重衝撃波が走ります。バーストは 1.1 秒のクールダウンと 0.18 t の点火燃料を消費し、太陽ソルでも発動できます。バーストはスイングバイ記録にも加算され、Δv が 32 u/s 以上なら「重力サーファー」、ジュピター・サターン・ウラヌスの3つすべてで決めれば「巨大惑星サーファー」を獲得します。','重力アシストとバーストを連続で決めると、無噴射のスイングバイより大きな速度が得られます。長押しでチャージ → 25%以上で離す → オーバードライブ中に噴射、という3段階の加速を体感しましょう。'],
+ ['衝突と機体耐久・積荷ロスト（緊急離脱バウンス）','天体に激突しても、恒星ソル以外では即死しません。緊急離脱スラスタが働いて必ず 14 u/s 以上の速度で表面から弾き返され、航行はそのまま続きます。ただし衝撃で機体耐久（Hull）が減少します。失う耐久は衝突の法線速度に応じて 4 + 1.45 × 法線速度（下限 6・上限 85）で、耐久が 0 になると機体は大破し、積荷をすべて失ってテラから再出発します。また衝撃で積荷も失います。失う割合は衝突地点の太陽からの距離で決まり、内惑星圏で約 20%、外惑星圏では最大 90% 近くまで増えます（20% + 14% × log2(太陽距離AU)、下限 15%・上限 90%）。','積荷が空のときは代わりに燃料を 0.5 t 漏らします。太陽からの距離が 115 u（約 0.44 AU）を切ると輻射熱で機体耐久が毎秒減少し（最大 38/秒）、画面端が赤オレンジ色の熱警告ビネットに染まります。ソルをバーストでかすめる際は熱ダメージに注意しましょう。機体耐久は燃料と同じくテレメトリに表示され、50%未満で琥珀色、25%未満または太陽熱ダメージ中は赤色になります。修理はテラ軌道港の機体整備で受け付け、耐久 1 あたり 12 cr です。'],
+ ['音とダイナミックカメラ','航行画面のヘッダーにある 🔊 音ON / 🔇 音OFF で、すべての効果音を切り替えられます。音は外部ファイルを使わず Web Audio API でその場で合成しています。スラスター音は噴射量とオーバードライブで音量・音色が変わり、重力チャージ中はチャージ量に応じて上昇する低い唸りが鳴り、点火ウィンドウに入ると澄んだチャイムが鳴ります。','速度が上がるとカメラが進行方向へ先行して視界が広がり、オーバードライブ中は少しズームが引きます。音を切っていても、この視界の変化で速度と加速を感じ取れます。'],
+ ['発進角度と初速','初速は出港天体を基準とし、その天体の公転速度が探査機の星系座標上の速度に加わります。手動の 0° は発射台から真外向き。A / ← と D / → で相対角を変えます。','初速を小さくした場合と大きくした場合で、点線の曲がり方や到達距離を比較しましょう。'],
+ ['推奨航路と手動発進','推奨航路は測量データ取得済みの目標に対する無噴射の数値探索です。到達や着陸の保証ではありません。手動なら目標未設定でも発射台の角度と初速を選べます。','同じ天体に向け、推奨航路で得られた角度・初速と手動発進を比較しましょう。'],
+ ['目的地設定と帰還記録','目的地マップに並ぶのは「着陸してテラへ帰還したことのある天体」だけです。開始直後は白紙で、行って帰ってきた天体の系統（木星系など）から順に階層が増えます。航行中は機首の前方 ±40°・950 u 以内の天体に [ ] が出て、タップ／クリックで即座に目的地になります（未測量なら [ ??? ]）。サイドバーの「解除」で外せます。','まず近くの天体へ着陸し、テラへ帰還して目的地マップに系統ボタンが現れるのを確認しましょう。'],
+ ['太陽系マップ','手動発進画面のマップは、位置測量データを取得した天体までの範囲だけを表示します（未取得ならテラ軌道まで）。ホイールや2本指ピンチで拡大縮小、ドラッグで移動、天体クリックで目標選択。「太陽系全体」は表示限界いっぱいまで引いた状態に戻します。','測量データを増やすほど引ける範囲が外側へ広がります。外惑星の遠さを予測軌道で実感しましょう。']
+];
+function renderGuide(){const i=view.page??0,[name,desc,trial]=guidePages[i];const steps=guidePages.map((g,n)=>btn(String(n+1),`guide:${n}`,'',`aria-pressed="${n===i}" aria-label="${g[0]}"`)).join('');deck('TRAINING / 操作ガイド','操作ガイド',`<div class="steps">${steps}</div><div class="card guidecard"><div class="eyebrow">LESSON ${i+1} / ${guidePages.length}</div><h3>${name}</h3><p>${desc}</p><p class="example">${trial}</p></div><div class="pagebar">${btn('← 前の項目',`guide:${i-1}`,'',disabled(i===0))}${btn('次の項目 →',`guide:${i+1}`,'',disabled(i===guidePages.length-1))}</div>`);}
+function renderBook(){const titles=view.tab==='awards',count=goods.filter(g=>profile.record[g.id]?.seen).length,sold=goods.filter(g=>profile.record[g.id]?.units>0).length,pg=pageInfo(titles?Object.entries(awards):goods,titles?6:4);deck('ARCHIVE / 航海記録','図鑑・称号',`<div class="row">${btn('物資図鑑','book-goods','','aria-pressed="'+!titles+'"')}${btn('称号・実績','book-awards','','aria-pressed="'+titles+'"')}${tag(`発見 ${count} / ${goods.length} ・ 売却 ${sold} / ${goods.length}`)}${tag(`最遠 ${profile.far.toFixed(2)} AU`)}</div><div class="grid">${pg.slice.map(entry=>{if(titles){const [id,[name,cond]]=entry;return `<div class="card tight">${tag(profile.awards[id]?'獲得':'未獲得',profile.awards[id]?'green':'')}<h3>${name}</h3><p>${cond}</p></div>`;}const g=entry,r=profile.record[g.id];return `<div class="card tight"><h3>${r?.seen?g.name:'未発見の物資'}</h3><small>産地：${byId[g.port].name}</small>${r?.seen?`<p>${g.fact}</p><small>累計売却 ${r.units||0} 個 ／ 最高売却益 ${fmt(r.best||0)} cr</small>`:''}</div>`;}).join('')}</div>${pg.bar}`);}
+
+// v2.1: ポーズ画面にガス惑星ビーコン項目を追加
+function inBeaconRange(b){
+ if(!flight)return false;
+ if(!b.fly)return false;
+ const p=ephem(time).find(q=>q.b===b);
+ return !!p&&relativeTo(ship,p).r<=b.fly;
+}
+function renderPause(){
+ const beaconBodies=bodies.filter(b=>b.fly&&b.id!=='sol'&&!profile.charts[b.id]&&inBeaconRange(b));
+ const beaconSection=beaconBodies.length>0?`<div class="card"><div class="eyebrow">現地測量ビーコン</div><p>接近範囲内のビーコンから測量データを取得できます。</p>${beaconBodies.map(b=>{
+  const cost=chartCost(b);
+  return `<div class="row spread wide"><span>${b.name} 位置測量データ</span>${btn(`${fmt(cost)} cr で取得`,`beacon-buy:${b.id}`,'primary',disabled(profile.credits<cost))}</div>`;
+ }).join('')}</div>`:'';
+ deck('NAVIGATION / 一時停止','航行を一時停止',`<p class="intro">航行時計・物理演算・時間加速を停止中。最後の出港地：${byId[port].name}</p>${beaconSection}<div class="grid">${choice('航行を再開','現在の位置・速度・燃料を引き継ぎます。','resume-flight','primary')}${choice('目的地を変更','全天体をマップから選べます。','map:target')}${choice('操作ガイド','航行操作と軌道の仕組みを確認します。','guide')}${choice('図鑑・称号','物資と実績を確認します。','book')}${choice('緊急帰還','積荷を放棄してテラへ戻ります。','abort','danger')}${choice('タイトルへもどる','一時停止した航行を保存します。','home')}</div>`,{footer:btn('航法設定','nav-options')});
+}
+function renderNavOptions(){deck('NAVIGATION / 設定','航法設定',`<div class="card confirm"><p>ベクトル表示を有効にすると、速度を緑、重力加速度を赤で表示します。速度の基準は切り替えられます。</p><div class="row">${btn('速度・重力ベクトル','vectors','','aria-pressed="'+vectors+'"')}${btn(relative?'速度：目標基準':'速度：恒星基準','reference','','aria-pressed="'+relative+'"')}</div><small>目標未設定の場合は恒星基準です。点線の軌道予測は常に表示します。</small></div>`);}
+function render(){switch(view.id){case 'home':return renderHome();case 'flight':return renderFlight();case 'port':return renderPort();case 'trade':return renderTrade();case 'service':return renderService();case 'charts':return renderCharts();case 'map':return renderMap();case 'body':return renderBody();case 'launch-menu':return renderLaunchMenu();case 'route':return renderRoute();case 'manual':case 'count':return renderLaunchVisual();case 'guide':return renderGuide();case 'book':return renderBook();case 'pause':return renderPause();case 'nav-options':return renderNavOptions();case 'confirm':return renderConfirm();}}
+const confirmations={new:['新しい航海','保存済みの航海を上書きし、テラ軌道港で新しく開始します。','新規プロフィールを作成','new-commit'],reset1:['セーブデータ初期化 · 1 / 2','すべての進行状況が消去されます。ほんとうにセーブデータを消去しますか？','消去','reset-step'],reset2:['セーブデータ初期化 · 2 / 2','この操作は絶対に元に戻せません。すべて最初から始まります。それでも初期化しますか？','ほんとうに初期化する','reset-commit'],abort:['緊急帰還の確認','積荷はすべて失われます。探査機はテラ軌道港へ帰還し、燃料が満タンになります。資金、機体強化、測量データは維持されます。','積荷を放棄して帰還','abort-commit']};
+function renderConfirm(){const [title,desc,action,id]=confirmations[view.kind];deck('COMMAND / 確認',title,`<div class="card confirm"><div class="eyebrow amber">操作の確認</div><p>${desc}</p><div class="row">${btn('キャンセル','back')}${btn(action,id,'danger')}</div></div>`,{footer:''});}
+function beginNew(clear=false){if(clear){try{localStorage.removeItem(SAVE);}catch{}}loadNotice='';activated=true;loadRuntime(newProfile());save();openPort('テラに停泊中。目標はマルスです。推奨航路はマルスの測量データ取得後に利用できます。');}
+function departHome(){if(!hasSave&&!activated)return;if(!activated){loadRuntime(profile);activated=true;}save();if(flight)root('pause');else openPort(loadNotice);}
+function changeTarget(id){target=id;assist=false;if(!flight)resetPlan();save();while(stack.length&&['map','body','route'].includes(stack.at(-1).id))stack.pop();back();}
+function transaction(message){view.msg=message;save();redraw();}
+function adjustQty(input){const g=goodsById[input.dataset.item];if(!g)return;const sell=view.tab==='sell',n=+input.value,price=sell?sellPrice(g,port):g.buy,valid=Number.isInteger(n)&&n>=1&&n<=+input.max;
+ $(`total-${g.id}`).textContent=valid?fmt(n*price)+' cr':'—';const b=stage.querySelector(`[data-action="${sell?'sell':'buy'}:${g.id}"]`);b.disabled=!valid||(!sell&&(n*price>profile.credits||cargoMass()+n*g.m>cargoLimit()));}
+function sellGoods(g,n){const rec=profile.record[g.id]??={seen:true,units:0,best:0},unit=sellPrice(g,port);rec.units+=n;rec.best=Math.max(rec.best,(unit-g.buy)*n);profile.cargo[g.id]-=n;if(!profile.cargo[g.id])delete profile.cargo[g.id];return n*unit;}
+function routeSearch(){
+ if(flight||!target||target===port||!profile.charts[target])return;
+ let route=view;if(view.id==='route'){view.pending=true;view.result=null;view.error=false;redraw();}else{go('route',{pending:true});route=view;}
+ const dest=target;
+ const done=(result,error=false)=>{if(view!==route)return;route.pending=false;route.result=result;route.error=error;redraw(result?'start-route':'');};
+ const fallback=()=>setTimeout(()=>{if(view!==route)return;try{done(recommend(dest));}catch{done(null,true);}},60);
+ let url;
+ try{
+  const core=[ephem,gravity,advance,segmentMin,collision,relativeTo,checkSwing,recommend].map(fn=>fn.toString()).join('\n');
+  const code=`'use strict';const DT=${DT},SEARCH_DT=${SEARCH_DT},EPS=${EPS},hypot=Math.hypot,clamp=${clamp},deg=${deg};const bodies=${JSON.stringify(bodies)},byId=Object.fromEntries(bodies.map(b=>[b.id,b]));let time,port,orbitPlanCache=null;\n${core}\nonmessage=({data})=>{time=data.time;port=data.port;postMessage(recommend(data.dest));};`;
+  url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));const w=new Worker(url);routeWorker=w;
+  const end=()=>{w.terminate();if(routeWorker===w)routeWorker=null;};
+  w.onmessage=e=>{end();done(e.data);};w.onerror=e=>{e.preventDefault();end();if(view===route)fallback();};w.postMessage({time,port,dest});
+ }catch{fallback();}finally{if(url)URL.revokeObjectURL(url);}
+}
+function angleAdjust(delta){manualAngle=deg((manualAngle+delta)*Math.PI/180);const a=$('angleRead');if(a)a.textContent=`${Math.abs(manualAngle)<.05?'0.0':manualAngle.toFixed(1)}°`;}
+function startLaunch(kind){
+ if(flight)return;
+ if(view.id!=='count')launchJob=null;
+ if(launchJob)return;
+ const r=view.result;
+ if(kind==='route'&&(view.id!=='route'||view.pending||!r||!profile.charts[target]||target===port))return;
+ if(kind==='manual'&&view.id!=='manual')return;
+ const phase=kind==='route'?r.dir:padPhase,a=kind==='route'?r.angle:deg(phase+manualAngle*Math.PI/180),speed=kind==='route'?r.v:manualSpeed;
+ launchJob={phase,angle:a,speed,started:performance.now(),origin:view.id};
+ go('count');
+ // フェイルセーフ: rAFループが停止/スロットルされても確実に発火させる
+ const verify=launchJob;
+ setTimeout(()=>{if(verify&&verify===launchJob&&view.id==='count'&&!flight)executeLaunch();},3400);
+}
+function cancelLaunch(){if(view.id!=='count')return;launchJob=null;backToSetup();}
+function backToSetup(){if(stack.length)navigate(stack.pop(),'pop');else openPort();}
+function executeLaunch(){
+ if(view.id!=='count'||!launchJob||flight)return;
+ const j=launchJob;launchJob=null;
+ try{Object.assign(ship,launchState(j.angle,j.speed,j.phase));resetCameraTrail();flight=true;warp=1;unlock('launch');}
+ catch(err){console.error('executeLaunch init:',err);return;}
+ try{
+  if(target===port)target=null;
+  if(target){const tp=ephem(time).find(p=>p.b.id===target);if(tp){const d=hypot(tp.x-ship.x,tp.y-ship.y);if(d>500)zoom=clamp(400/d*2.55,minFlightZoom(),2.55);}}
+ }catch(err){console.error('executeLaunch target:',err);}
+ try{root('flight');save();say('発進 · 点線は無噴射時の予測軌道です。');}
+ catch(err){console.error('executeLaunch render:',err);}
+}
+function clickAction(e){const b=e.target.closest('button[data-action]');if(!b||b.disabled||!stage.contains(b))return;const [action,id]=b.dataset.action.split(':');
+ switch(action){
+ case 'back':return back();case 'home':return toHome();case 'resume-home':return departHome();
+ case 'new':return (hasSave||activated)?go('confirm',{kind:'new'}):beginNew();case 'new-commit':return beginNew();
+ case 'reset':return go('confirm',{kind:'reset1'});case 'reset-step':return go('confirm',{kind:'reset2'});case 'reset-commit':return beginNew(true);
+ case 'pause':return pauseFlight();case 'resume-flight':if(flight)return root('flight');return;
+ case 'abort':if(view.id==='pause')return go('confirm',{kind:'abort'});return;
+ case 'abort-commit':if(view.kind==='abort'&&flight)return finish('緊急帰還しました。積荷を放棄し、テラで再補給しました。');return;
+ case 'nav-options':return go('nav-options');case 'vectors':vectors=!vectors;save();return redraw();case 'reference':relative=!relative;save();return redraw();
+ // v2.5: サウンドのミュート切替（ヘッダーの 🔊 音ON / 🔇 音OFF）
+ case 'toggle-mute':{
+  const muted=sfx.toggle();
+  const b=document.getElementById('mute');
+  if(b){b.textContent=muted?'🔇 音OFF':'🔊 音ON';b.setAttribute('aria-pressed',String(muted));}
+  return;
+ }
+ case 'guide':if(id!==undefined){view.page=clamp(+id,0,guidePages.length-1);return redraw();}return go('guide');
+ case 'book':return go('book');case 'book-goods':case 'book-awards':view.tab=action==='book-goods'?'goods':'awards';view.page=0;return redraw();
+ case 'trade':return go('trade');case 'trade-buy':case 'trade-sell':view.tab=action.endsWith('sell')?'sell':'buy';view.page=0;view.msg='';return redraw();
+ case 'page-prev':case 'page-next':view.page=Math.max(0,(view.page||0)+(action==='page-next'?1:-1));return redraw();
+ case 'service':return go('service');case 'charts':return go('charts');case 'launch-menu':return go('launch-menu');
+ case 'map':return go('map',{mode:id});case 'sys':return go('map',{mode:view.mode,sys:id});case 'moons':return go('map',{mode:view.mode,sys:view.sys,moon:id});case 'body':return go('body',{mode:view.mode,sys:view.sys,body:id});
+ // v2.1: 測量データ購入は現地港のみ（JS側でも検証）
+ case 'chart-buy':{
+  const dest=byId[id];
+  if(flight||!dest||profile.charts[dest.id])return;
+  if(dest.id!==port)return setMessage('測量データは現地の軌道港でのみ購入できます。');
+  if(dest.id==='sol')return setMessage('恒星の測量データは購入対象外です。');
+  if(!dest.ring)return setMessage('この天体は着陸できません。接近ビーコンで取得してください。');
+  const cost=chartCost(dest);if(profile.credits<cost)return setMessage('資金が足りません。');
+  profile.credits-=cost;profile.charts[dest.id]=true;save();redraw('map:owned');
+  view.msg=`${dest.name}の位置測量データを登録しました（${fmt(cost)} cr）。`;return setMessage(view.msg);
+ }
+ case 'beacon-buy':{
+  const dest=byId[id];
+  if(!flight||!dest||!dest.fly||profile.charts[dest.id])return;
+  if(!inBeaconRange(dest))return setMessage('ビーコン範囲外です。対象天体の接近範囲内で操作してください。');
+  const cost=chartCost(dest);if(profile.credits<cost)return setMessage('資金が足りません。');
+  profile.credits-=cost;profile.charts[dest.id]=true;save();redraw();
+  return setMessage(`${dest.name}の位置測量データをビーコンから取得しました（${fmt(cost)} cr）。`);
+ }
+ // v2.1: 目標選択は測量データ非依存
+ case 'choose-target':{
+  const dest=view.body;
+  if(view.mode==='target'&&byId[dest]&&(flight||dest!==port))return changeTarget(dest);
+  return;
+ }
+ case 'clear-target':return changeTarget(null);
+ case 'clear-flight-target':{
+  if(view.id!=='flight'||!flight)return;
+  target=null;assist=false;assistCache=null;assistStep=0;
+  save();updateHUD();draw();return;
+ }
+ case 'route':case 'retry-route':return routeSearch();
+ case 'manual':{
+  manualSpeed=12;manualAngle=0;padPhase=0;
+  manualSnapshot=ephem(time);
+  manualView={cx:0,cy:0,zoom:computeManualSystemZoom()};
+  manualPrediction=null;manualPredictionKey='';
+  return go('manual');
+ }
+ case 'angle-left':case 'angle-right':{
+  angleAdjust(action==='angle-left'?-5:5);
+  updateManualPrediction(true);
+  drawSystemMap();
+  return;
+ }
+ case 'map-full':return focusSystemView('full');
+ case 'map-focus':return focusSystemView('port');
+ case 'map-zoom-in':return zoomMap(1.3);
+ case 'map-zoom-out':return zoomMap(1/1.3);
+ case 'start-manual':return startLaunch('manual');case 'start-route':return startLaunch('route');case 'cancel-launch':return cancelLaunch();
+ case 'land':return land();case 'assist':return toggleAssist();case 'warp':if(view.id==='flight'){warp=warp===1?2:warp===2?4:1;updateHUD();}return;
+ case 'zoom-in':case 'zoom-out':return setZoom(zoom*(action==='zoom-in'?1.3:1/1.3));
+ case 'refuel':{if(flight||view.id!=='service')return;const need=tank()-ship.fuel,cost=port==='terra'?0:Math.ceil(Math.max(0,need)*80);if(need<=0||profile.credits<cost)return;profile.credits-=cost;ship.fuel=tank();return transaction(`燃料を満タンにしました（${fmt(cost)} cr）。`);}
+ // v2.6: 機体耐久の修理（テラ軌道港のみ・耐久1あたり 12 cr）
+ case 'repair':{if(flight||view.id!=='service'||port!=='terra')return setMessage('機体修理はテラ軌道港で受け付けています。');const repairCost=Math.ceil((maxHull()-ship.hull)*12);if(ship.hull>=maxHull()||profile.credits<repairCost)return;profile.credits-=repairCost;ship.hull=maxHull();profile.hull=maxHull();return transaction(`機体を修理しました（${fmt(repairCost)} cr）。`);}
+ case 'up':{if(flight||view.id!=='service'||port!=='terra')return;const u=upgrades.find(x=>x.id===id);if(!u)return;const l=profile.levels[id],cost=upgradeCost(u,l);if(l>=10||profile.credits<cost)return;profile.credits-=cost;profile.levels[id]++;if(id==='tank')ship.fuel=tank();return transaction(`${u.name}を Lv.${l+1} に強化しました。`);}
+ case 'sell-all':{if(flight||view.id!=='trade'||view.tab!=='sell')return;let total=0;for(const g of goods){const n=profile.cargo[g.id];if(n)total+=sellGoods(g,n);}profile.credits+=total;completion();return transaction(`すべて売却しました · ${fmt(total)} cr`);}
+ case 'buy':case 'sell':{if(flight||view.id!=='trade')return;const g=goodsById[id],n=+$(`qty-${id}`)?.value;if(!g||!Number.isInteger(n)||n<1)return setMessage('個数を整数で指定してください。');
+ if(action==='sell'){if(view.tab!=='sell'||n>(profile.cargo[id]||0))return setMessage('所持数を超えています。');const total=sellGoods(g,n);profile.credits+=total;completion();return transaction(`${g.name} ${n} 個を ${fmt(total)} cr で売却。`);}
+ const total=n*g.buy;if(view.tab==='sell'||g.port!==port||n>99||total>profile.credits||cargoMass()+n*g.m>cargoLimit())return setMessage('資金、個数、または積載上限を確認してください。');
+ profile.credits-=total;profile.cargo[id]=(profile.cargo[id]||0)+n;profile.record[id]??={seen:true,units:0,best:0};return transaction(`${g.name} ${n} 個を ${fmt(total)} cr で購入。`);}
+ }
+}
+function sky(c,w,h){const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#091321');g.addColorStop(1,'#203651');c.fillStyle=g;c.fillRect(0,0,w,h);for(const [x,y,r,a] of stars){c.globalAlpha=a;c.fillStyle='#c0dcff';circle(c,x*w,y*h,r);c.fill();}c.globalAlpha=1;}
+function drawHome(){const surf=surface($('homeSky'));if(!surf)return;const {c,w,h}=surf;sky(c,w,h);const cx=w*.65,cy=h*.6;
+ c.save();c.translate(cx,cy);c.rotate(-.35);for(let i=0;i<7;i++){c.strokeStyle=`rgba(126,207,251,${.10+i*.025})`;c.lineWidth=1;c.beginPath();c.ellipse(0,0,170+i*64,80+i*37,0,0,TAU);c.stroke();}c.restore();
+ const g=c.createRadialGradient(cx-55,cy-55,8,cx,cy,134);g.addColorStop(0,'#92ddfa');g.addColorStop(.64,'#277caa');g.addColorStop(1,'#142b47');c.fillStyle=g;circle(c,cx,cy,129);c.fill();c.strokeStyle='#69c2e9';c.lineWidth=2;c.stroke();}
+function drawPad(){const el=$('pad');if(!el)return;const surf=surface(el);if(!surf)return;const {c,w,h}=surf,b=byId[port],x=w*.5,y=h*.51,R=Math.min(Math.min(w,h)*.245,(Math.min(w,h)*.475-75)*b.R/b.ring);
+ const phase=launchJob?.phase??padPhase,a=launchJob?launchJob.angle*Math.PI/180:phase+manualAngle*Math.PI/180,pr=R*(b.ring/b.R),px=x+pr*Math.cos(phase),py=y+pr*Math.sin(phase);
+ sky(c,w,h);c.strokeStyle='#39546b';c.setLineDash([3,7]);circle(c,x,y,pr);c.stroke();c.setLineDash([]);
+ const g=c.createRadialGradient(x-R*.35,y-R*.45,0,x,y,R*1.07);g.addColorStop(0,b.color);g.addColorStop(.67,b.color);g.addColorStop(1,'#213452');circle(c,x,y,R);c.fillStyle=g;c.fill();
+ c.save();circle(c,x,y,R);c.clip();c.translate(x,y);c.rotate(phase);c.strokeStyle='#1c344967';c.lineWidth=4;
+ for(let i=0;i<6;i++){c.beginPath();c.ellipse(0,(i-2.5)*R*.30,R*(i%2?.89:.97),R*.16,.13,0,TAU);c.stroke();}
+ for(let i=0;i<8;i++){const r=(i%3+1)*R*.20,t=i*2.39;c.fillStyle=i%2?'#1c445365':'#edf8ff45';circle(c,r*Math.cos(t),r*Math.sin(t),(5+i%4*4)*R/115);c.fill();}c.restore();
+ c.strokeStyle='#a0c6e480';c.lineWidth=1;circle(c,x,y,R);c.stroke();c.beginPath();c.moveTo(x+R*Math.cos(phase),y+R*Math.sin(phase));c.lineTo(px,py);c.stroke();
+ c.strokeStyle='#85cbe46c';for(let i=0;i<24;i++){const t=i*TAU/24;const h=i%6===0?9:5;c.beginPath();c.moveTo(px+26*Math.cos(t),py+26*Math.sin(t));c.lineTo(px+(26+h)*Math.cos(t),py+(26+h)*Math.sin(t));c.stroke();}
+ c.fillStyle='#3a5f78';circle(c,px,py,13);c.fill();c.save();c.translate(px,py);c.rotate(a);c.fillStyle='#e9f8ff';c.beginPath();c.moveTo(15,0);c.lineTo(-9,-8);c.lineTo(-5,0);c.lineTo(-9,8);c.closePath();c.fill();c.restore();
+ arrow(c,px+17*Math.cos(a),py+17*Math.sin(a),59*Math.cos(a),59*Math.sin(a),'#72E3AF',13);
+}
+function pauseFlight(){if(view.id!=='flight')return;save();root('pause');}
+// v2.2: 航行画面の最小ズームは機体強化（軌道予測コンピュータ）に連動する
+function setZoom(z){zoom=clamp(z,minFlightZoom(),9);}
+// v2.6: Shift / F はオーベルト・バーストのチャージ専用キー
+const keyMap={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',w:'w',a:'a',s:'s',d:'d',q:'q',shift:'shift',f:'f'};
+// v2.5: 最初のユーザー操作（keydown / pointerdown）で AudioContext を生成・resume する
+window.addEventListener('keydown',()=>{if(!sfx.ctx)sfx.init();},{capture:true,passive:true});
+window.addEventListener('pointerdown',()=>{if(!sfx.ctx)sfx.init();},{capture:true,passive:true});
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(k==='escape'&&!e.repeat){if(view.id==='flight'){e.preventDefault();return pauseFlight();}if(view.id==='count'){e.preventDefault();return cancelLaunch();}if(stack.length){e.preventDefault();return back();}}
+ if(e.target.matches?.('input,select,textarea,[contenteditable=true]'))return;
+ if(view.id==='pause'&&k==='h'&&!e.repeat){e.preventDefault();return toHome();}
+ if(view.id==='manual'&&['a','d','arrowleft','arrowright'].includes(k)){e.preventDefault();if(!e.repeat)keys.add(k);return;}
+ if(view.id!=='flight')return;
+ if(k==='p'&&!e.repeat){e.preventDefault();return pauseFlight();}
+ if(keyMap[k]){e.preventDefault();if(!e.repeat)keys.add(k);return;}
+ if(e.repeat)return;
+ if(e.target.matches?.('button')&&(k===' '||k==='enter'))return;
+ if(k==='e'||k==='enter'){e.preventDefault();return land();}
+ if(k===' '||k==='c'){e.preventDefault();return toggleAssist();}
+ if(['+','=','-', '_'].includes(k)){e.preventDefault();setZoom(zoom*(['+','='].includes(k)?1.3:1/1.3));}
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>{clearInput();if(view.id==='flight')pauseFlight();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(view.id==='flight')pauseFlight();else if(view.id==='count')cancelLaunch();save();}});
+addEventListener('pagehide',save);
+function bindCanvas(){
+ const el=$('space');
+ // v2.2: 1本指長押しの方向噴射（pointer）と、2本指ピンチズームを併用。
+ // アクティブなポインター数で判別し、2本目が触れたら噴射を止めてピンチへ移行する。
+ const active=new Map();
+ let pinch=null;
+ const aim=e=>{const r=el.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*el.clientWidth-el.clientWidth/2,y:(e.clientY-r.top)/r.height*el.clientHeight-el.clientHeight/2};};
+ const pinchDistance=()=>{const [a,b]=[...active.values()];return hypot(a.x-b.x,a.y-b.y);};
+ const pinchCenter=()=>{const [a,b]=[...active.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};};
+ const startPinch=()=>{
+  if(active.size<2)return;
+  pointer=null;plume=0;
+  pinch={dist:pinchDistance()||1,center:pinchCenter(),zoom};
+ };
+ el.onpointerdown=e=>{
+  if(view.id!=='flight'||e.button!==0)return;
+  e.preventDefault();el.focus({preventScroll:true});
+  try{el.setPointerCapture(e.pointerId);}catch{}
+  active.set(e.pointerId,aim(e));
+  if(active.size===1){
+   // 先にターゲットボックスのヒット判定（命中したら噴射しない）
+   const hit=sensorHitAt(e);
+   if(hit){selectSensorTarget(hit.id);return;}
+   if(e.isPrimary)pointer={id:e.pointerId,...aim(e)};
+  }else{
+   if(pinch)pinch.zoom=zoom;
+   startPinch();
+  }
+ };
+ el.onpointermove=e=>{
+  if(!active.has(e.pointerId))return;
+  active.set(e.pointerId,aim(e));
+  if(active.size>=2&&pinch){
+   const d=pinchDistance()||1;
+   setZoom(pinch.zoom*(d/pinch.dist));
+   draw();
+   return;
+  }
+  if(pointer&&pointer.id===e.pointerId)Object.assign(pointer,aim(e));
+ };
+ const release=e=>{
+  active.delete(e.pointerId);
+  if(pointer&&pointer.id===e.pointerId)pointer=null;
+  if(active.size<2)pinch=null;
+  if(active.size===1){
+   // ピンチから1本指へ戻ったときは、残った指の位置で噴射を再開しない
+   pointer=null;plume=0;
+  }
+ };
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,release);
+ el.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.16:1/1.16));},{passive:false});
+}
+// 表示中の [ ] ターゲットボックスへのヒット判定（画面上 28px 程度）
+// v2.5: ダイナミックカメラと同じ実効ズーム・画面中心を用いて座標系を一致させる
+function sensorHitAt(e){
+ if(!view||view.id!=='flight'||!flight||paused||target)return null;
+ if(!targetBoxes.length)return null;
+ const el=$('space');if(!el)return null;
+ const r=el.getBoundingClientRect();
+ const px=(e.clientX-r.left)/r.width*el.clientWidth,py=(e.clientY-r.top)/r.height*el.clientHeight;
+ let best=null,bestD=Infinity;
+ for(const hit of targetBoxes){
+  const d=hypot(hit.x-px,hit.y-py),limit=Math.max(TARGET_HIT_PX,hit.size*.8);
+  if(d<=limit&&d<bestD){best=hit;bestD=d;}
+ }
+ return best;
+}
+function resizeStage(){stage.style.setProperty('--scale',Math.min(innerWidth/1360,innerHeight/765));}
+addEventListener('resize',resizeStage);stage.addEventListener('click',clickAction);stage.addEventListener('input',e=>{if(e.target.id==='manualSpeed'&&view.id==='manual'){manualSpeed=+e.target.value;$('speedRead').textContent=manualSpeed.toFixed(1)+' u/s';updateManualPrediction(true);}else if(view.id==='trade'&&e.target.dataset.item)adjustQty(e.target);});
+function loop(stamp){
+ requestAnimationFrame(loop);
+ try{
+  const real=clamp((stamp-frameStamp)/1000,0,.12);frameStamp=stamp;
+  // v2.5: プロシージャル音響の連続音・チャイムを毎フレーム更新
+  sfx.update();
+  if(view.id==='flight'&&flight&&!paused){
+   // v2.4: ヒットストップ中は物理演算を止め、残り時間を実時間で減算する
+   if(oberth.hitstop>0){
+    oberth.hitstop=Math.max(0,oberth.hitstop-real);
+    accumulator=0; // ヒットストップ明けに溜まった時間を一気に消化しない
+    if(view.id==='flight'){prediction=predict();updateHUD();draw();}
+    return;
+   }
+   accumulator+=real*warp;let n=0;
+   while(view.id==='flight'&&flight&&accumulator>=DT&&n++<144){accumulator-=DT;physics();if(oberth.hitstop>0)break;}
+   if(view.id==='flight'){
+    if(stamp-lastHUD>105){prediction=predict();updateHUD();lastHUD=stamp;}
+    draw();
+    if(stamp-lastSave>2000){save();lastSave=stamp;}
+   }
+  }else if(view.id==='manual'){
+   padPhase=(padPhase+real*.20)%TAU;
+   const dir=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+   if(dir)angleAdjust(dir*real*95);
+   updateManualPrediction();
+   drawSystemMap();
+  }else if(view.id==='count'&&launchJob){
+   const elapsed=stamp-launchJob.started,t=elapsed<1000?'3':elapsed<2000?'2':elapsed<3000?'1':'IGNITION';
+   const cr=$('countRead');if(cr&&cr.textContent!==t)cr.textContent=t;
+   if(elapsed>=3180)executeLaunch();
+  }
+ }catch(err){console.error('loop error:',err);}
+}
+resizeStage();render();requestAnimationFrame(loop);
+</script></body></html>
